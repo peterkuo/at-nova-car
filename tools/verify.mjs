@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,111 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class AT region-locked bilingual de + en, complete labels and fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['de', 'en']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' missing ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['de-AT', 'en-US']), 'de');
+  assert.equal(detectLanguage(['de-DE']), 'de');
+  assert.equal(detectLanguage(['pl-PL', 'de-AT']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'de']), 'en');
+  assert.equal(detectLanguage([], 'de-CH'), 'de');
+  assert.equal(detectLanguage([], 'fr-CA'), 'en');
+});
+
+test('R127/R130/R110/R053 DOM placements: #language in dialog, #moreApps in dialog footer, #share in main, data-region="AT"', () => {
+  const html = read('index.html');
+  assert.match(html, /<html\b[^>]*\bdata-region="AT"/);
+  assert.match(html, /<main\b[^>]*\bdata-region="AT"/);
+  const header = html.match(/<header\b[\s\S]*?<\/header>/)?.[0] || '';
+  assert.doesNotMatch(header, /id="language"/);
+  const dialog = html.match(/<dialog\b[\s\S]*?<\/dialog>/)?.[0] || '';
+  assert.match(dialog, /id="language"/);
+  assert.match(dialog, /id="moreApps"/);
+  const mainOnly = html.replace(/<dialog\b[\s\S]*?<\/dialog>/, '');
+  assert.match(mainOnly, /id="share"/);
+  assert.doesNotMatch(mainOnly, /id="moreApps"/);
+});
+
+test('LAW_META & Austria NoVA / mVSt 2025-2026 integer-cent calculation engine', () => {
+  assert.equal(calc.LAW_META.region, 'AT');
+  assert.equal(calc.LAW_META.taxYear, '2025-2026');
+  assert.ok(calc.LAW_META.effectiveFrom && calc.LAW_META.reviewDue && calc.LAW_META.authority && calc.LAW_META.officialUrl);
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-28T12:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-01T00:00:00Z')), true);
+  assert.equal(calc.isLawReviewDue(new Date('2027-06-15T23:59:59Z')), true);
+
+  // 2026 ICE: 25,000 EUR net, 130 g/km CO2 -> (130-91)/5 = 7.8% -> 8%, 2,000 - 350 = 1,650 EUR
+  const c26 = calc.calculateAustriaCarTax({
+    taxYear: 2026, powertrain: 'ice', priceType: 'net', priceCents: 2500000, co2: 130, kw: 110
+  });
+  assert.equal(c26.netCents, 2500000);
+  assert.equal(c26.vatCents, 500000);
+  assert.equal(c26.netCents + c26.vatCents, c26.grossExclNovaCents);
+  assert.equal(c26.novaRatePct, 8);
+  assert.equal(c26.novaBaseCents, 200000);
+  assert.equal(c26.deductionAppliedCents, 35000);
+  assert.equal(c26.novaCents, 165000);
+  assert.equal(c26.totalOnRoadCents, 3165000);
+  // mVSt 2026: (110-59)*0.72 + (130-97)*0.72 = 51*0.72 + 33*0.72 = 84*0.72 = 60.48 EUR
+  assert.equal(c26.monthlyMvstCents, 6048);
+
+  // 2025 ICE: same car -> (130-94)/5 = 7.2% -> 7%, mVSt (110-60)*0.72 + (130-100)*0.72 = 80*0.72 = 57.60 EUR
+  const c25 = calc.calculateAustriaCarTax({
+    taxYear: 2025, powertrain: 'ice', priceType: 'net', priceCents: 2500000, co2: 130, kw: 110
+  });
+  assert.equal(c25.novaRatePct, 7);
+  assert.equal(c25.novaCents, 140000);
+  assert.equal(c25.monthlyMvstCents, 5760);
+
+  // Gross->Net cent conservation (e.g. odd cent value)
+  const oddGross = calc.calculateAustriaCarTax({
+    taxYear: 2026, powertrain: 'ice', priceType: 'grossExclNova', priceCents: 3333333, co2: 120, kw: 90
+  });
+  assert.equal(oddGross.netCents + oddGross.vatCents, 3333333);
+
+  // Malus (>155 g/km) + 80% cap
+  const malusCar = calc.calculateAustriaCarTax({
+    taxYear: 2026, powertrain: 'ice', priceType: 'net', priceCents: 5000000, co2: 175, kw: 200
+  });
+  assert.equal(malusCar.novaRatePct, 17);
+  assert.equal(malusCar.malusGrams, 20);
+  assert.equal(malusCar.malusCents, 160000);
+  assert.equal(malusCar.novaCents, 850000 + 160000 - 35000);
+
+  const capCar = calc.calculateAustriaCarTax({
+    taxYear: 2026, powertrain: 'ice', priceType: 'net', priceCents: 1000000, co2: 520, kw: 300
+  });
+  assert.equal(capCar.novaRatePct, 80);
+
+  // Pure BEV: 0% NoVA + tiered post-04/2025 EV mVSt
+  const ev = calc.calculateAustriaCarTax({
+    taxYear: 2026, powertrain: 'bev', priceType: 'net', priceCents: 3800000, kw: 125, weightKg: 1980
+  });
+  assert.equal(ev.isEvExempt, true);
+  assert.equal(ev.novaCents, 0);
+  // Power: 125-45 = 80 kW -> 35*25 + 25*35 + 20*45 = 875 + 875 + 900 = 2650 cents (26.50 EUR)
+  // Weight: 1980-900 = 1080 kg -> 500*1.5 + 580*3 = 750 + 1740 = 2490 cents (24.90 EUR)
+  assert.equal(ev.mvstPowerCents, 2650);
+  assert.equal(ev.mvstSecondaryCents, 2490);
+  assert.equal(ev.monthlyMvstCents, 5140);
+
+  // Pre-Oct 2020 kW-only mVSt + EU used-car proportional factor
+  const used = calc.calculateAustriaCarTax({
+    taxYear: 2026, powertrain: 'ice', priceType: 'net', priceCents: 2500000, co2: 130, kw: 110,
+    preOct2020: true, usedFactorPct: 50
+  });
+  assert.equal(used.novaCents, 82500);
+  // 110 - 24 = 86 -> 66*62 + 20*66 = 4092 + 1320 = 5412 cents
+  assert.equal(used.monthlyMvstCents, 5412);
+
+  // URL hash round-trip
+  const hash = calc.encodeHashState(ev.state);
+  const decoded = calc.decodeHashState(hash);
+  assert.deepEqual(decoded, ev.state);
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +202,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.equal(messages.de.checkUpdate, 'Nach Updates suchen & installieren');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.de.fixedVersion, /aktualisiert sich auch online nicht/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -180,7 +275,7 @@ test('only a click checks for updates and work in progress prevents a reload', a
       port.postMessage(10);
     }};
     const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
+    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', isDirtyState:() => busy,
       matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
       location:{protocol:'https:', search:'', reload:() => reloads++}});
     assert.equal(hint.dataset.text,'updates');
@@ -200,13 +295,10 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names (all 18 languages)', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.equal(Object.keys(names).length, 18);
+  validateDirectoryNames(names, 'at-nova-car');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{

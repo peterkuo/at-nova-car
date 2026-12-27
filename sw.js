@@ -2,7 +2,7 @@
 const prefix = 'webapp:' + self.registration.scope + ':';
 const installed = prefix + 'manual';
 const files = [
-  './', './index.html', './style.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './style.css', './calc.js', './app.js', './manifest.webmanifest',
   './version.js', './locales.js', './site.js', './download.js', './versions.js', './offline.html', './LICENSE',
   './icons/app-180.png', './icons/app-192.png', './icons/app-512.png'
 ];
@@ -18,7 +18,6 @@ async function versionOf(response) {
 function installFiles(cache) {
   return cache.addAll(files.map(url => new Request(url, {cache:'reload'})));
 }
-
 
 // Retain the previous manual cache on migration. An update of this worker alone
 // never updates an installed app, even in a browser that shares site storage.
@@ -62,8 +61,6 @@ self.addEventListener('message', event => {
 });
 
 const htmlHeaders = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'};
-// Navigation requests don't report display-mode. Ask the window before choosing
-// a cache, including on first use of this worker over a legacy cached app.
 function launch() {
   return new Response('<!doctype html><meta charset="utf-8"><script>' +
     'const url=new URL(location.href);' +
@@ -84,14 +81,11 @@ async function openPage(name) {
   let key = name;
   let page = await caches.match('./index.html',{cacheName:key});
   if (!page) {
-    // A device can be offline during its first launch in the other mode.
     key = name===browser ? installed : browser;
     page = await caches.match('./index.html',{cacheName:key});
   }
   if (!page) return fetch('./index.html',{cache:'no-store'});
 
-  // Mark subresources explicitly. A worker can be restarted mid-load and two
-  // different releases may be open in neighboring windows.
   const tag = key===browser ? 'browser' : 'installed';
   const clean = '<script>{const launchURL=new URL(location.href);' +
     'if(launchURL.searchParams.get("from")==="webApps"){window.__fromWebApps=true;launchURL.searchParams.delete("from");}' +

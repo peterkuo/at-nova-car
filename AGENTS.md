@@ -20,6 +20,10 @@
 - 依主要用途評估裝置及實體鍵盤，手持工具頂部重要文字與控制項保留安全區外的額外間距。實測 Safari、主畫面、直橫向與工具列伸縮。保留對應測試，修改排版時一併驗證。
 - 公開收錄的工具發布前填妥 `tools/directory-names.json` 的 18 個當地名稱，繁簡中文均須含中文，不用專案代號或英文整批代填，並在 README 放入已核對的公開目錄連結。私人案只登記本機。公開工具每次存檔並發布都要自動同步 GitHub 公開 webApps 目錄與 Local 測試清單。已收錄工具純版號更新依 R023 從共用庫執行 `node tools/publish-app.mjs <資料夾> --publish`，由程式同步、分別驗收並讀取 JSON 回條。已發布只補同步用 `--sync`，不另喚醒 AI。新收錄及文案變更另行核對。
 
-## 本專案特有需求
+## 本專案特有需求（AT / (A) 類硬地區限定）
 
-由接手 AI 依需求填入。
+- **地區分類**：本專案屬於 `webapp-kit/languages.md` 定義之 **(A) 類硬法規／硬格式地區限定 App**，地區代碼（ISO 3166-1 alpha-2）為 **`AT`**，公開清單 `webApps` 投遞標記為 `data-region="AT"`。
+- **語系政策（Beta 期）**：開發與 Beta 期依 `R127`／`languages.md` 提供奧地利德語（`de`）與英文（`en`），其餘首選語系自動回退至 `en`；`#language` 收進「？」彈窗頂端以維持手機 `<header>` 單行 44px；`tools/directory-names.json` 已填齊全部 18 語系簡短名稱並註明奧地利／AT。摘除 `Beta` 轉正式版前補齊全 18 語系 UI。
+- **目前版號狀態**：首版標記為 `v001 · Beta`（`version.js` 為 `v001`，頁首低調純文字 `v001 · Beta by TaiOne`）。
+- **法規常數與免責底線（R130）**：`calc.js` 導出 `LAW_META`（`region: 'AT'`, `taxYear: '2025-2026'`, `effectiveFrom: '2025-04-01'`, `reviewDue: '2027-01-01'`）與 `Date.UTC()` 跨年度檢查 `isLawReviewDue()`；主頁結果區與「？」彈窗均齊備免責三要素（僅供本機試算參考／非正式法律或稅務意見／2025–2026 BMF NoVAG 1991 & VersStG 1953）。
+- **雙導流按鈕（R110 + R053）**：`#moreApps` 僅置於「？」彈窗底部；`#share` 置於主頁結果 `.action-bar` 並帶可讀摘要與隱私 `#fragment` 參數連結。

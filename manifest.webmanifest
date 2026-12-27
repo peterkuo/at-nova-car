@@ -1,6 +1,6 @@
 {
-  "name": "at-nova-car",
-  "short_name": "at-nova-car",
+  "name": "AT Car NoVA & Motor Tax",
+  "short_name": "AT NoVA Tax",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

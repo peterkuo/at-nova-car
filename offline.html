@@ -1,120 +1,1098 @@
 <!doctype html>
-<html lang="en">
+<html lang="de" data-region="AT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="at-nova-car — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Austria (AT) car registration tax (NoVA) and monthly motorbezogene Versicherungssteuer (kW + CO2 / EV weight) offline calculator.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="at-nova-car">
-  <meta property="og:description" content="at-nova-car — a simple offline counter for phones, tablets and desktops.">
-  <title>at-nova-car</title>
+  <meta property="og:title" content="AT Car NoVA &amp; Motor Tax">
+  <meta property="og:description" content="Calculate Austrian NoVA registration tax and monthly motor tax (mVSt) for ICE, hybrid, and EV passenger cars offline.">
+  <title>AT Car NoVA &amp; Motor Tax</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #242d27;
+  --muted: #58635b;
+  --accent: #2d4f40;
+  --accent-soft: #e6eee9;
+  --warn: #8f4e0c;
+  --warn-bg: #fbf2df;
+  --warn-line: #e5cb98;
+  --danger: #a63429;
+  --line: #dfdcd0;
+  --soft: #ebe8dc;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(40px, 4.5svh, 56px); }
 }
+
+@media (min-width: 900px) {
+  :root { --top-gap: 16px; }
+}
+
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 12px; }
 }
+
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 28px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+[hidden] { display: none !important; }
+
+#update[hidden] { display: none; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ico {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 1.04rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.74rem;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+  flex: 0 0 auto;
+}
+
+button, select, input[type="text"], #offline {
+  min-height: var(--tap-min);
+  font: inherit;
+  border-radius: 11px;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  border: 0;
+  background: var(--soft);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button:active { filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.law-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
+  color: var(--warn);
+  font-size: 0.86rem;
+}
+
+.mobile-kpi-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.mkpi-item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.mkpi-item span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.mkpi-item strong {
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+.mkpi-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--line);
+}
+
+.mobile-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mobile-tabs button {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.mobile-tabs button[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.col-inputs, .col-results {
+  display: none;
+  min-width: 0;
+  gap: 12px;
+}
+
+.col-inputs.is-active, .col-results.is-active {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.preset-head, .price-head, .compare-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-reset, .btn-clear-cmp {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 10px;
+  background: var(--soft);
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.preset-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: left;
+}
+
+.preset-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.seg-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  min-width: 0;
+}
+
+.seg-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.price-type-toggle {
+  display: flex;
+  gap: 8px;
+}
+
+.mini-seg {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  position: relative;
+}
+
+.mini-seg::after {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+
+.mini-seg[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.input-unit-wrap {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding-inline-end: 11px;
+  min-width: 0;
+}
+
+.input-unit-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #2d4f4024;
+}
+
+.input-unit-wrap input {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 9px 11px;
+  font-size: 1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-unit-wrap input:focus { outline: none; }
+
+.unit-tag {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+
+.specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.exceptions-box {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.exceptions-box summary {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.exceptions-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+.used-factor-field { max-width: 18rem; }
+.muted-note { margin: 0; font-size: 0.78rem; color: var(--muted); }
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kpi-card {
+  gap: 2px;
+  padding: 10px 12px;
+}
+
+.kpi-card.is-primary {
+  border-color: #b7cbbd;
+  background: linear-gradient(180deg, #f7fbf8 0%, var(--surface) 100%);
+}
+
+.kpi-wide { grid-column: span 2; }
+
+.kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kpi-val {
+  font-size: clamp(1.22rem, 2.2vw, 1.58rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.kpi-card.is-primary .kpi-val { color: var(--accent); }
+.kpi-sub { font-size: 0.8rem; color: var(--muted); }
+.warn-text { color: var(--warn); font-weight: 600; }
+
+.pill-rate, .pill-muted {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pill-rate { background: var(--accent-soft); color: var(--accent); }
+.pill-rate.is-warn { background: var(--warn-bg); color: var(--warn); }
+.pill-muted { background: var(--soft); color: var(--muted); }
+
+.sec-title, .sec-subtitle {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.sec-subtitle {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.breakdown-card, .compare-card {
+  padding: 11px 14px;
+  gap: 8px;
+}
+
+.ledger {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.84rem;
+  line-height: 1.32;
+}
+
+.ledger-row dt { color: var(--muted); min-width: 0; }
+.ledger-row dt small { font-size: 0.78rem; opacity: 0.9; }
+.ledger-row dd { margin: 0; font-weight: 600; white-space: nowrap; }
+.ledger-row.is-warn dt, .ledger-row.is-warn dd { color: var(--warn); }
+
+.ledger-row.is-total {
+  border-top: 1px dashed var(--line);
+  padding-top: 5px;
+  margin-top: 2px;
+}
+
+.ledger-row.is-total dt, .ledger-row.is-total dd { color: var(--ink); font-weight: 700; }
+.ledger-row.is-grand dt, .ledger-row.is-grand dd { color: var(--accent); font-weight: 700; font-size: 0.95rem; }
+
+.compare-table-wrap { overflow-x: auto; }
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.compare-table th, .compare-table td {
+  padding: 6px 4px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+
+.compare-table th:first-child, .compare-table td:first-child {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.delta-pos { color: var(--danger); font-weight: 700; }
+.delta-neg { color: var(--accent); font-weight: 700; }
+
+.action-bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.action-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.disclaimer-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 0.77rem;
+  color: var(--muted);
+  line-height: 1.4;
+  padding: 2px 4px;
+}
+
+.print-sheet-header { display: none; }
+
+@media (min-width: 900px) {
+  .mobile-kpi-bar, .mobile-tabs { display: none; }
+  .workspace {
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.08fr);
+    gap: 16px;
+  }
+  .col-inputs, .col-results {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .seg-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .preset-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .action-bar {
+    grid-template-columns: 1.4fr 1fr 1fr 0.7fr;
+  }
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 0 20px 20px;
+}
+
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+  padding: 16px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+h2 { margin: 0; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem; }
+p { margin: 0.25rem 0; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.75rem;
+}
+
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 100%; }
+
+.help-section {
+  border-top: 1px solid var(--line);
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  font-size: 0.9rem;
+}
+
+#offline { display: block; margin-top: 0.85rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 0.9rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; margin-top: 0.85rem; padding: 8px 12px; border-radius: 10px; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; }
+#versions [hidden] { display: none; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 28rem);
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+#toast:not(:popover-open) { display: none; }
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1; }
+
+#undoBtn {
+  min-height: 30px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff26;
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; padding: 0; display: block; }
+  main { width: 100%; max-width: none; }
+  .app-header, .mobile-kpi-bar, .mobile-tabs, .action-bar, .preset-head, .preset-grid, dialog, #toast { display: none !important; }
+  .workspace { display: block; }
+  .col-inputs, .col-results { display: block !important; position: static; max-height: none; overflow: visible; }
+  .col-inputs { margin-bottom: 10px; }
+  .print-sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 2px solid #242d27;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    font-size: 1.05rem;
+  }
+  .card { break-inside: avoid; border: 1px solid #bbb; background: #fff; margin-bottom: 10px; }
+  .seg-btn[aria-pressed="true"], .mini-seg[aria-pressed="true"], .preset-btn.is-active {
+    border: 2px solid #242d27;
+    font-weight: 700;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">at-nova-car</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="AT">
+    <div class="print-sheet-header" aria-hidden="true">
+      <strong data-text="printTitle">AT NoVA &amp; Kfz-Steuer — Berechnung</strong>
+      <span id="printTimestamp" dir="ltr"></span>
+    </div>
+    <header class="app-header">
+      <div class="brand">
+        <div class="title-row">
+          <strong data-text="appTitle">NoVA &amp; Kfz-Steuer</strong>
+          <span class="region-badge" dir="ltr" data-text="regionBadge">AT</span>
+        </div>
+        <small class="meta-line" dir="ltr"><span id="version"></span><span data-text="verMeta">· Beta by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Hilfe &amp; Info" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.8"/></svg>
+      <span data-text="lawReviewBanner"></span>
+    </div>
+
+    <div id="mobileKpiBar" class="mobile-kpi-bar" aria-live="polite">
+      <div class="mkpi-item">
+        <span data-text="heroNovaLabel">NoVA</span>
+        <strong id="mOutNova" class="tabular" dir="ltr">0,00 €</strong>
+      </div>
+      <div class="mkpi-sep" aria-hidden="true"></div>
+      <div class="mkpi-item">
+        <span data-text="heroMvstLabel">mVSt / Monat</span>
+        <strong id="mOutMvst" class="tabular" dir="ltr">0,00 €</strong>
+      </div>
+    </div>
+
+    <nav class="mobile-tabs" role="tablist" aria-label="Ansichten">
+      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Fahrzeug &amp; Daten</button>
+      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">Steuer &amp; Vergleich</button>
+    </nav>
+
+    <div class="workspace">
+      <section id="panelInputs" class="col-inputs is-active" aria-labelledby="tabInputs">
+        <div class="card">
+          <div class="preset-head">
+            <span class="label" data-text="presetsLabel">Realistische Beispiele</span>
+            <button id="resetBtn" type="button" class="btn-reset" data-text="resetBtn">Zurücksetzen</button>
+          </div>
+          <div class="preset-grid" role="group" aria-label="Presets">
+            <button type="button" class="preset-btn" data-preset="golf" data-text="presetGolf">Kompakt · 110 kW</button>
+            <button type="button" class="preset-btn" data-preset="octavia" data-text="presetOctavia">Diesel · 118 g</button>
+            <button type="button" class="preset-btn" data-preset="suv" data-text="presetSuv">SUV · Malus</button>
+            <button type="button" class="preset-btn" data-preset="ev" data-text="presetEv">E-Auto · 0% NoVA</button>
+          </div>
+
+          <div class="seg-row-2">
+            <div class="field">
+              <span class="label" data-text="yearLabel">Zulassungsjahr</span>
+              <div class="seg-group" role="group">
+                <button id="year2026Btn" type="button" class="seg-btn" data-year="2026" aria-pressed="true" data-text="year2026">2026 (91 g CO₂)</button>
+                <button id="year2025Btn" type="button" class="seg-btn" data-year="2025" aria-pressed="false" data-text="year2025">2025 (94 g CO₂)</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="label" data-text="powertrainLabel">Antriebsart</span>
+              <div class="seg-group" role="group">
+                <button id="ptIceBtn" type="button" class="seg-btn" data-pt="ice" aria-pressed="true" data-text="ptIce">Verbrenner / Hybrid</button>
+                <button id="ptBevBtn" type="button" class="seg-btn" data-pt="bev" aria-pressed="false" data-text="ptBev">Elektroauto (BEV)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="price-head">
+              <label for="priceInput" class="label" data-text="priceLabel">Fahrzeugpreis (EUR)</label>
+              <div class="price-type-toggle" role="group">
+                <button id="priceTypeNetBtn" type="button" class="mini-seg" data-ptype="net" aria-pressed="true" data-text="priceTypeNet">Netto</button>
+                <button id="priceTypeGrossBtn" type="button" class="mini-seg" data-ptype="grossExclNova" aria-pressed="false" data-text="priceTypeGross">Brutto (20% USt)</button>
+              </div>
+            </div>
+            <div class="input-unit-wrap">
+              <input id="priceInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="28000">
+              <span class="unit-tag" dir="ltr">€</span>
+            </div>
+          </div>
+
+          <div class="specs-grid">
+            <div id="co2Field" class="field">
+              <label for="co2Input" class="label" data-text="co2Label">WLTP CO₂ (g/km)</label>
+              <div class="input-unit-wrap">
+                <input id="co2Input" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="122">
+                <span class="unit-tag" dir="ltr">g/km</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label id="kwLabel" for="kwInput" class="label" data-text="kwLabelIce">Motorleistung (kW)</label>
+              <div class="input-unit-wrap">
+                <input id="kwInput" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="110">
+                <span class="unit-tag" dir="ltr">kW</span>
+              </div>
+            </div>
+
+            <div id="weightField" class="field" hidden>
+              <label for="weightInput" class="label" data-text="weightLabel">Eigengewicht (kg)</label>
+              <div class="input-unit-wrap">
+                <input id="weightInput" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="1980">
+                <span class="unit-tag" dir="ltr">kg</span>
+              </div>
+            </div>
+          </div>
+
+          <details id="exceptionsDetails" class="exceptions-box">
+            <summary data-text="exceptionsSummary">Ausnahmen &amp; Sonderfälle</summary>
+            <div class="exceptions-body">
+              <label id="preOct2020Row" class="check-row">
+                <input id="preOct2020Input" type="checkbox">
+                <span data-text="preOct2020Label">Erstzulassung vor 01.10.2020 (reine kW-Steuer)</span>
+              </label>
+              <label class="check-row">
+                <input id="novaExemptInput" type="checkbox">
+                <span data-text="novaExemptLabel">NoVA-befreit (z. B. N1-Lkw)</span>
+              </label>
+              <label class="field used-factor-field">
+                <span class="label" data-text="usedFactorLabel">Gebrauchtwagen-Restwertanteil EU-Import (%)</span>
+                <div class="input-unit-wrap">
+                  <input id="usedFactorInput" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="100">
+                  <span class="unit-tag" dir="ltr">%</span>
+                </div>
+              </label>
+              <p class="muted-note" data-text="exceptionsNote"></p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="panelResults" class="col-results" aria-labelledby="tabResults">
+        <div class="kpi-grid" aria-live="polite">
+          <div class="card kpi-card is-primary">
+            <div class="kpi-top">
+              <span class="kpi-label" data-text="heroNovaLabel">Einmalige NoVA</span>
+              <span id="outNovaBadge" class="pill-rate tabular" dir="ltr">6%</span>
+            </div>
+            <output id="outNova" class="kpi-val tabular" dir="ltr">1.330,00 €</output>
+            <small id="outMalusFlag" class="kpi-sub warn-text" hidden></small>
+          </div>
+
+          <div class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-text="heroMvstLabel">mVSt / Monat</span>
+            </div>
+            <output id="outMvstMonth" class="kpi-val tabular" dir="ltr">54,72 €</output>
+            <small id="outMvstYear" class="kpi-sub tabular" dir="ltr">656,64 € / Jahr</small>
+          </div>
+
+          <div class="card kpi-card kpi-wide">
+            <div class="kpi-top">
+              <span class="kpi-label" data-text="heroOnRoadLabel">Gesamtpreis (inkl. 20% USt &amp; NoVA)</span>
+              <span id="outFiveYear" class="pill-muted tabular" dir="ltr"></span>
+            </div>
+            <output id="outOnRoad" class="kpi-val tabular" dir="ltr">34.930,00 €</output>
+          </div>
+        </div>
+
+        <div id="compareCard" class="card compare-card" hidden>
+          <div class="compare-head">
+            <h2 class="sec-title" data-text="compareTitle">Direktvergleich</h2>
+            <button id="clearCompareBtn" type="button" class="btn-clear-cmp" data-text="clearCompareBtn">Schließen</button>
+          </div>
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th data-text="compareColItem">Kennzahl</th>
+                  <th data-text="compareColA">Auto A</th>
+                  <th data-text="compareColB">Aktuell</th>
+                  <th data-text="compareColDelta">Differenz</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-text="heroNovaLabel">NoVA</td>
+                  <td id="cmpNovaA" class="tabular" dir="ltr"></td>
+                  <td id="cmpNovaB" class="tabular" dir="ltr"></td>
+                  <td id="cmpNovaD" class="tabular" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="heroMvstLabel">mVSt / Mo</td>
+                  <td id="cmpMvstA" class="tabular" dir="ltr"></td>
+                  <td id="cmpMvstB" class="tabular" dir="ltr"></td>
+                  <td id="cmpMvstD" class="tabular" dir="ltr"></td>
+                </tr>
+                <tr>
+                  <td data-text="fiveYearPrefix">5-J. Steuer</td>
+                  <td id="cmpFiveA" class="tabular" dir="ltr"></td>
+                  <td id="cmpFiveB" class="tabular" dir="ltr"></td>
+                  <td id="cmpFiveD" class="tabular" dir="ltr"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card breakdown-card">
+          <h2 class="sec-title" data-text="breakdownTitle">Berechnungsdetails</h2>
+          <dl class="ledger">
+            <div class="ledger-row">
+              <dt data-text="rowNet">Nettopreis</dt>
+              <dd id="bdNet" class="tabular" dir="ltr"></dd>
+            </div>
+            <div class="ledger-row">
+              <dt data-text="rowVat">+ 20% USt</dt>
+              <dd id="bdVat" class="tabular" dir="ltr"></dd>
+            </div>
+            <div class="ledger-row">
+              <dt><span data-text="rowNovaBase">+ NoVA-Grundbetrag</span> <small id="bdRateNote" class="tabular" dir="ltr"></small></dt>
+              <dd id="bdNovaBase" class="tabular" dir="ltr"></dd>
+            </div>
+            <div id="bdMalusRow" class="ledger-row is-warn" hidden>
+              <dt><span data-text="rowMalus">+ CO₂-Malus</span> <small id="bdMalusNote" class="tabular" dir="ltr"></small></dt>
+              <dd id="bdMalus" class="tabular" dir="ltr"></dd>
+            </div>
+            <div class="ledger-row">
+              <dt data-text="rowDeduction">− Abzugsposten</dt>
+              <dd id="bdDeduction" class="tabular" dir="ltr"></dd>
+            </div>
+            <div class="ledger-row is-total">
+              <dt data-text="rowNovaTotal">= NoVA gesamt</dt>
+              <dd id="bdNovaTotal" class="tabular" dir="ltr"></dd>
+            </div>
+            <div class="ledger-row is-grand">
+              <dt data-text="rowOnRoad">= Gesamtpreis</dt>
+              <dd id="bdOnRoad" class="tabular" dir="ltr"></dd>
+            </div>
+          </dl>
+
+          <h3 class="sec-subtitle" data-text="mvstSplitTitle">Monatliche Kfz-Steuer (mVSt)</h3>
+          <dl class="ledger ledger-compact">
+            <div class="ledger-row">
+              <dt><span data-text="rowMvstPower">Leistung</span> <small id="bdMvstPowerNote" class="tabular" dir="ltr"></small></dt>
+              <dd id="bdMvstPower" class="tabular" dir="ltr"></dd>
+            </div>
+            <div id="bdMvstSecondaryRow" class="ledger-row">
+              <dt><span id="bdMvstSecondaryLabel" data-text="rowMvstCo2">CO₂</span> <small id="bdMvstSecondaryNote" class="tabular" dir="ltr"></small></dt>
+              <dd id="bdMvstSecondary" class="tabular" dir="ltr"></dd>
+            </div>
+            <div class="ledger-row is-total">
+              <dt data-text="rowMvstMonth">= Monatliche mVSt</dt>
+              <dd id="bdMvstMonth" class="tabular" dir="ltr"></dd>
+            </div>
+            <div class="ledger-row">
+              <dt data-text="rowMvstYear">= Jährliche mVSt</dt>
+              <dd id="bdMvstYear" class="tabular" dir="ltr"></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="action-bar">
+          <button id="pinCompareBtn" type="button" class="btn-primary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>
+            <span id="pinCompareLabel" data-text="pinCompareBtn">Als Auto A fixieren</span>
+          </button>
+          <button id="share" type="button" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/></svg>
+            <span data-text="share">Teilen</span>
+          </button>
+          <button id="copyBtn" type="button" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Kopieren</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+            <span data-text="printBtn">A4</span>
+          </button>
+        </div>
+
+        <aside id="disclaimerBox" class="disclaimer-box">
+          <span data-text="disclaimer1"></span>
+          <span data-text="disclaimer2"></span>
+          <span data-text="disclaimer3"></span>
+        </aside>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Hilfe &amp; Info</h2>
+      <button id="close" aria-label="Schließen">×</button>
     </form>
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Sprache</label>
+      <select id="language" aria-label="Sprache"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Rechtsgrundlage (AT)</h3>
+      <p data-text="rulesBody1"></p>
+      <p data-text="rulesBody2"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Geltungsbereich &amp; Haftungsausschluss</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=at-nova-car&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Weitere Apps von TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=at-nova-car&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Fehler melden / Wunsch äußern</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
 Copyright (c) 2026 TaiOne
@@ -139,672 +1117,252 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Rückgängig</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class AT region-locked Beta bilingual locales: German (de) + English (en).
+// Non-German primary browser languages automatically fall back to English (en).
+
 const messages = {
-  "en": {
-    "name": "English",
-    "pastTitle": "Version history",
-    "pastCurrent": "Current version",
-    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
-    "openPast": "Open",
-    "savePast": "Download",
-    "pastAll": "Show all versions",
-    "pastLoading": "Loading…",
-    "pastEmpty": "No earlier versions available.",
-    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
-    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
-    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
-    "download": "Download offline HTML",
-    "browserUpdates": "Your browser checks for updates when you open this page.",
-    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
-    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
-    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
-    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
-    "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
-    "checkUpdate": "Check for updates and install",
-    "checking": "Checking…",
-    "latest": "Already up to date.",
-    "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+  de: {
+    name: 'Deutsch',
+    appTitle: 'NoVA & Kfz-Steuer',
+    printTitle: 'AT NoVA & Kfz-Steuer — Berechnung',
+    regionBadge: 'AT',
+    verMeta: '· Beta by TaiOne',
+    lawReviewBanner: 'Hinweis: Das hinterlegte Steuerjahr (2025–2026) liegt in der Vergangenheit. Bitte prüfen Sie aktuelle Werte direkt beim BMF.',
+    tabInputs: 'Fahrzeug & Daten',
+    tabResults: 'Steuer & Vergleich',
+    presetsLabel: 'Realistische Beispiele',
+    presetGolf: 'Kompakt · 110 kW',
+    presetOctavia: 'Diesel · 118 g',
+    presetSuv: 'SUV · Malus',
+    presetEv: 'E-Auto · 0% NoVA',
+    resetBtn: 'Zurücksetzen',
+    resetDone: 'Eingaben zurückgesetzt.',
+    undo: 'Rückgängig',
+    undone: 'Wiederhergestellt.',
+    yearLabel: 'Zulassungsjahr',
+    year2026: '2026 (91 g CO₂)',
+    year2025: '2025 (94 g CO₂)',
+    powertrainLabel: 'Antriebsart',
+    ptIce: 'Verbrenner / Hybrid',
+    ptBev: 'Elektroauto (BEV)',
+    priceLabel: 'Fahrzeugpreis (EUR)',
+    priceTypeNet: 'Netto (exkl. USt & NoVA)',
+    priceTypeGross: 'Brutto (inkl. 20% USt)',
+    co2Label: 'WLTP CO₂ (g/km)',
+    kwLabelIce: 'Motorleistung (kW)',
+    kwLabelBev: 'Nenndauerleistung P.2 (kW)',
+    weightLabel: 'Eigengewicht (kg)',
+    exceptionsSummary: 'Ausnahmen & Sonderfälle (Erstzulassung / Import / Befreiung)',
+    preOct2020Label: 'Erstzulassung vor 01.10.2020 (reine kW-Steuer, jährl. Basis)',
+    novaExemptLabel: 'NoVA-befreit (z. B. N1-Lkw zur Güterbeförderung)',
+    usedFactorLabel: 'Gebrauchtwagen-Restwertanteil EU-Import (%)',
+    exceptionsNote: 'Standard: Neufahrzeug PKW (Klasse M1) ab 01.10.2020 nach NoVAG 1991 & VersStG § 6.',
+    heroNovaLabel: 'Einmalige NoVA',
+    heroMvstLabel: 'Motorbezogene VSt / Monat',
+    heroOnRoadLabel: 'Gesamtpreis (inkl. 20% USt & NoVA)',
+    rateBadgeEv: '0% E-Auto befreit',
+    rateBadgeExempt: '0% NoVA-befreit',
+    rateBadgeCap: '80% Höchstsatz',
+    malusTag: 'inkl. CO₂-Malus',
+    perYearSuffix: '/ Jahr',
+    fiveYearPrefix: '5-Jahres-Steuerlast',
+    breakdownTitle: 'Berechnungsdetails (centgenau)',
+    rowNet: 'Nettopreis Fahrzeug',
+    rowVat: '+ 20% Umsatzsteuer (USt)',
+    rowNovaBase: '+ NoVA-Grundbetrag',
+    rowMalus: '+ CO₂-Malus (> 155\u00A0g/km · 80\u00A0€/g)',
+    rowDeduction: '− Gesetzlicher Abzugsposten (max. 350\u00A0€)',
+    rowNovaTotal: '= Normverbrauchsabgabe (NoVA)',
+    rowOnRoad: '= Zulassungsfertiger Kaufpreis',
+    mvstSplitTitle: 'Monatliche Kfz-Steuer (mVSt)',
+    rowMvstPower: 'Leistungskomponente',
+    rowMvstCo2: 'CO₂-Komponente (WLTP)',
+    rowMvstWeight: 'Gewichtskomponente (ab 04/2025)',
+    rowMvstMonth: '= Monatliche mVSt',
+    rowMvstYear: '= Jährliche mVSt (× 12)',
+    pinCompareBtn: 'Als Auto A fixieren',
+    updateCompareBtn: 'Auto A aktualisieren',
+    clearCompareBtn: 'Vergleich schließen',
+    compareTitle: 'Direktvergleich (Auto A vs. Aktuell)',
+    comparePinned: 'Auto A für Vergleich fixiert.',
+    compareColItem: 'Kennzahl',
+    compareColA: 'Auto A',
+    compareColB: 'Aktuell',
+    compareColDelta: 'Differenz',
+    share: 'Ergebnis teilen',
+    shareCopied: 'Link & Kurzbericht kopiert.',
+    shareFailed: 'Link konnte nicht kopiert werden.',
+    copySummary: 'Bericht kopieren',
+    summaryCopied: 'Zusammenfassung kopiert.',
+    printBtn: 'A4 drucken',
+    disclaimer1: 'Unverbindliche Berechnung zur lokalen Orientierung.',
+    disclaimer2: 'Keine formelle Rechts- oder Steuerberatung.',
+    disclaimer3: 'Rechtsstand 2025–2026: BMF Österreich (NoVAG 1991, VersStG 1953).',
+    rulesHeading: 'Österreichische Rechtsgrundlage (2025–2026)',
+    rulesBody1: 'NoVA (Pkw M1): ((WLTP CO₂ − Abzugswert) / 5)%, kaufmännisch gerundet (max. 80%). Abzugswert 2025: 94 g/km, 2026: 91 g/km. Über 155 g/km gilt ein CO₂-Malus von 80 €/g; danach Abzug von 350 €. Reine Elektroautos sind NoVA-befreit (0%).',
+    rulesBody2: 'Motorbezogene Versicherungssteuer (ab 10/2020): 0,72 € je kW über Freibetrag (2025: 60 kW; 2026: 59 kW, mind. 5 kW) plus 0,72 € je g/km über Freibetrag (2025: 100 g; 2026: 97 g, mind. 5 g). Reine E-Autos (ab 04/2025) zahlen gestaffelt nach Dauerleistung (−45 kW) und Eigengewicht (−900 kg).',
+    regionHeading: 'Geltungsbereich & Haftungsausschluss (AT)',
+    regionNotice: 'Nur für Österreich (AT). Alle Berechnungen laufen 100% lokal im Browser ohne Upload. Unverbindliche Schätzung, keine Steuer- oder Rechtsberatung; maßgeblich sind die BMF-Bescheide und Versicherungspolizzen.',
+    pastTitle: 'Frühere Versionen',
+    pastCurrent: 'Aktuelle Version',
+    pastHint: 'Öffnet eine feste Version in einem neuen Tab mit getrennten Einstellungen oder lädt die HTML-Datei herunter.',
+    openPast: 'Öffnen',
+    savePast: 'Laden',
+    pastAll: 'Alle Versionen zeigen',
+    pastLoading: 'Wird geladen…',
+    pastEmpty: 'Keine älteren Versionen verfügbar.',
+    pastUnavailable: 'Verbindung prüfen und Versionsverlauf neu öffnen.',
+    language: 'Sprache',
+    auto: 'Automatisch',
+    help: 'Hilfe & Info',
+    close: 'Schließen',
+    installApple: 'In Safari auf „Teilen“ → „Zum Home-Bildschirm“ → „Hinzufügen“ tippen.',
+    installAndroid: 'In Chrome das Menü „⋮“ öffnen und „Installieren“ oder „Zum Startbildschirm“ wählen.',
+    download: 'Offline-HTML herunterladen',
+    browserUpdates: 'Beim Öffnen im Browser wird automatisch nach Updates gesucht.',
+    updates: 'Für die installierte App auf „Nach Updates suchen & installieren“ tippen. Wirksam beim nächsten Start.',
+    downloadHelp: 'Speichert die aktuelle Version als einzelne Offline-HTML-Datei (aktualisiert nicht die installierte App).',
+    fixedVersion: 'Diese HTML-Datei aktualisiert sich auch online nicht selbst. Für neue Versionen erneut herunterladen.',
+    author: 'TaiOne klingt wie Taiwan. Wenn dir diese kleinen Werkzeuge den Alltag erleichtern, freut es mich, wenn Taiwan dir ein Stück näher rückt.',
+    feedback: 'Fehler melden / Wunsch äußern',
+    moreApps: 'Weitere Apps von TaiOne ↗',
+    moreAppsAria: 'Weitere Apps von TaiOne (neuer Tab)',
+    clear: 'Zurücksetzen',
+    checkUpdate: 'Nach Updates suchen & installieren',
+    checking: 'Suche läuft…',
+    latest: 'Bereits aktuell.',
+    updated: 'Update gespeichert. Wird beim nächsten Öffnen aktiv.',
+    updateFailed: 'Update fehlgeschlagen. Online erneut versuchen.'
   },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
-  },
-  "ar": {
-    "name": "العربية",
-    "pastTitle": "سجل الإصدارات",
-    "pastCurrent": "الإصدار الحالي",
-    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
-    "openPast": "فتح",
-    "savePast": "تنزيل",
-    "pastAll": "عرض كل الإصدارات",
-    "pastLoading": "جارٍ التحميل…",
-    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
-    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
-    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
-    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
-    "download": "تنزيل ملف HTML للعمل دون اتصال",
-    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
-    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
-    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
-    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
-    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
-    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
-    "checkUpdate": "التحقق من التحديثات وتثبيتها",
-    "checking": "جارٍ التحقّق…",
-    "latest": "لديك أحدث إصدار.",
-    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  en: {
+    name: 'English',
+    appTitle: 'AT NoVA & Motor Tax',
+    printTitle: 'AT NoVA & Motor Tax — Calculation Sheet',
+    regionBadge: 'AT',
+    verMeta: '· Beta by TaiOne',
+    lawReviewBanner: 'Notice: The embedded tax year (2025–2026) has passed its review date. Please verify current BMF rates before filing.',
+    tabInputs: 'Vehicle & Inputs',
+    tabResults: 'Tax & Compare',
+    presetsLabel: 'Realistic Presets',
+    presetGolf: 'Compact · 110 kW',
+    presetOctavia: 'Diesel · 118 g',
+    presetSuv: 'SUV · Malus',
+    presetEv: 'EV · 0% NoVA',
+    resetBtn: 'Reset',
+    resetDone: 'Inputs reset.',
+    undo: 'Undo',
+    undone: 'Restored.',
+    yearLabel: 'Registration Year',
+    year2026: '2026 (91 g CO₂)',
+    year2025: '2025 (94 g CO₂)',
+    powertrainLabel: 'Powertrain',
+    ptIce: 'Petrol / Diesel / Hybrid',
+    ptBev: 'Electric (BEV)',
+    priceLabel: 'Vehicle Price (EUR)',
+    priceTypeNet: 'Net (excl. VAT & NoVA)',
+    priceTypeGross: 'Gross (incl. 20% VAT)',
+    co2Label: 'WLTP CO₂ (g/km)',
+    kwLabelIce: 'Engine Power (kW)',
+    kwLabelBev: '30-min Continuous Power P.2 (kW)',
+    weightLabel: 'Curb Weight (kg)',
+    exceptionsSummary: 'Exceptions & Special Cases (Pre-2020 / EU Import / Exempt)',
+    preOct2020Label: 'First registered before 01.10.2020 (kW-only tax, annual base)',
+    novaExemptLabel: 'NoVA-exempt vehicle (e.g. N1 goods transport)',
+    usedFactorLabel: 'EU used-import residual value share (%)',
+    exceptionsNote: 'Default: New passenger car (M1) registered from 01.10.2020 under NoVAG 1991 & VersStG § 6.',
+    heroNovaLabel: 'One-time NoVA',
+    heroMvstLabel: 'Monthly Motor Tax (mVSt)',
+    heroOnRoadLabel: 'On-the-road Total (incl. 20% VAT & NoVA)',
+    rateBadgeEv: '0% EV Exempt',
+    rateBadgeExempt: '0% Exempt',
+    rateBadgeCap: '80% Cap',
+    malusTag: 'incl. CO₂ Malus',
+    perYearSuffix: '/ yr',
+    fiveYearPrefix: '5-year tax total',
+    breakdownTitle: 'Calculation Breakdown (cent-exact)',
+    rowNet: 'Net vehicle price',
+    rowVat: '+ 20% Austrian VAT (USt)',
+    rowNovaBase: '+ NoVA base tax',
+    rowMalus: '+ CO₂ Malus (> 155\u00A0g/km · €80/g)',
+    rowDeduction: '− Statutory deduction (up to €350)',
+    rowNovaTotal: '= Total NoVA registration tax',
+    rowOnRoad: '= On-the-road total price',
+    mvstSplitTitle: 'Monthly Motor Tax (mVSt)',
+    rowMvstPower: 'Power component',
+    rowMvstCo2: 'CO₂ component (WLTP)',
+    rowMvstWeight: 'Weight component (from 04/2025)',
+    rowMvstMonth: '= Monthly mVSt',
+    rowMvstYear: '= Annual mVSt (× 12)',
+    pinCompareBtn: 'Pin as Car A to compare',
+    updateCompareBtn: 'Update Car A',
+    clearCompareBtn: 'Clear compare',
+    compareTitle: 'Side-by-side Compare (Car A vs. Current)',
+    comparePinned: 'Pinned as Car A for comparison.',
+    compareColItem: 'Metric',
+    compareColA: 'Car A',
+    compareColB: 'Current',
+    compareColDelta: 'Delta',
+    share: 'Share result',
+    shareCopied: 'Share link & summary copied.',
+    shareFailed: 'Unable to share or copy link.',
+    copySummary: 'Copy summary',
+    summaryCopied: 'Summary copied.',
+    printBtn: 'Print A4',
+    disclaimer1: 'For local estimation & reference only.',
+    disclaimer2: 'Not formal legal or tax advice.',
+    disclaimer3: '2025–2026 rules: BMF Austria (NoVAG 1991, VersStG 1953).',
+    rulesHeading: 'Austrian Legal Basis (2025–2026)',
+    rulesBody1: 'NoVA (M1 cars): ((WLTP CO₂ − threshold) / 5)%, rounded to integer % (capped at 80%). Threshold: 94 g/km in 2025, 91 g/km in 2026. Above 155 g/km adds €80 per g/km malus, followed by a €350 fixed deduction (floored at €0). Pure BEVs pay 0% NoVA.',
+    rulesBody2: 'Monthly Motor Tax (mVSt, from 10/2020): €0.72 per kW above threshold (60 kW in 2025; 59 kW in 2026, min 5 kW) plus €0.72 per g/km above threshold (100 g in 2025; 97 g in 2026, min 5 g). Pure BEVs (from 04/2025) use tiered continuous kW (−45 kW) plus tiered curb weight (−900 kg).',
+    regionHeading: 'Scope & Disclaimer (Austria Only)',
+    regionNotice: 'Applicable to Austria (AT) only. Runs 100% locally in your browser with zero uploads. Non-binding estimate, not formal legal or tax advice; rely on official BMF assessments and insurer statements.',
+    pastTitle: 'Version history',
+    pastCurrent: 'Current version',
+    pastHint: 'Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.',
+    openPast: 'Open',
+    savePast: 'Download',
+    pastAll: 'Show all versions',
+    pastLoading: 'Loading…',
+    pastEmpty: 'No earlier versions available.',
+    pastUnavailable: 'Connect to the internet and reopen version history to retry.',
+    language: 'Language',
+    auto: 'Automatic',
+    help: 'Help & Rules',
+    close: 'Close',
+    installApple: 'In Safari, tap Share → Add to Home Screen → Add.',
+    installAndroid: 'In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.',
+    download: 'Download offline HTML',
+    browserUpdates: 'Your browser checks for updates when you open this page.',
+    updates: 'To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.',
+    downloadHelp: 'Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.',
+    fixedVersion: 'The HTML file never updates itself, even online. Download it again for a newer version.',
+    author: 'TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.',
+    feedback: 'Report issue / suggestion / wish',
+    moreApps: 'More apps by TaiOne ↗',
+    moreAppsAria: 'More apps by TaiOne (opens in a new tab)',
+    clear: 'Reset',
+    checkUpdate: 'Check for updates and install',
+    checking: 'Checking…',
+    latest: 'Already up to date.',
+    updated: 'Update saved. It will apply next time you open the app.',
+    updateFailed: 'Update failed. Try again when online.'
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -813,48 +1371,658 @@ function detectLanguage(preferences, language) {
   return matchLanguage(primary) || 'en';
 }
 
-if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+if (typeof module !== 'undefined') {
+  module.exports = { messages, matchLanguage, detectLanguage };
+}
+</script>
+<script>
+'use strict';
+
+// Austria Car NoVA (Normverbrauchsabgabe, NoVAG 1991) &
+// Monthly Motorbezogene Versicherungssteuer (mVSt, VersStG 1953 § 6 Abs. 3) engine.
+// All monetary values are computed in integer euro cents (1 EUR = 100 cents)
+// to guarantee zero floating-point rounding drift.
+
+const LAW_META = Object.freeze({
+  region: 'AT',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-04-01',
+  reviewDue: '2027-01-01',
+  authority: 'BMF Österreich (NoVAG 1991 & VersStG 1953)',
+  officialUrl: 'https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe.html'
+});
+
+const YEAR_RULES = Object.freeze({
+  2025: Object.freeze({
+    taxYear: 2025,
+    novaThresholdCo2: 94,
+    malusThresholdCo2: 155,
+    malusPerGramCents: 8000,
+    novaDeductionCents: 35000,
+    novaMaxRatePct: 80,
+    mvstKwFree: 60,
+    mvstCo2Free: 100,
+    mvstUnitCents: 72
+  }),
+  2026: Object.freeze({
+    taxYear: 2026,
+    novaThresholdCo2: 91,
+    malusThresholdCo2: 155,
+    malusPerGramCents: 8000,
+    novaDeductionCents: 35000,
+    novaMaxRatePct: 80,
+    mvstKwFree: 59,
+    mvstCo2Free: 97,
+    mvstUnitCents: 72
+  })
+});
+
+const PRESETS = Object.freeze({
+  golf: Object.freeze({
+    id: 'golf',
+    taxYear: 2026,
+    powertrain: 'ice',
+    priceType: 'net',
+    priceCents: 2800000,
+    co2: 122,
+    kw: 110,
+    weightKg: 1380,
+    preOct2020: false,
+    novaExempt: false,
+    usedFactorPct: 100
+  }),
+  octavia: Object.freeze({
+    id: 'octavia',
+    taxYear: 2026,
+    powertrain: 'ice',
+    priceType: 'net',
+    priceCents: 3200000,
+    co2: 118,
+    kw: 110,
+    weightKg: 1460,
+    preOct2020: false,
+    novaExempt: false,
+    usedFactorPct: 100
+  }),
+  suv: Object.freeze({
+    id: 'suv',
+    taxYear: 2026,
+    powertrain: 'ice',
+    priceType: 'net',
+    priceCents: 4800000,
+    co2: 172,
+    kw: 180,
+    weightKg: 1820,
+    preOct2020: false,
+    novaExempt: false,
+    usedFactorPct: 100
+  }),
+  ev: Object.freeze({
+    id: 'ev',
+    taxYear: 2026,
+    powertrain: 'bev',
+    priceType: 'net',
+    priceCents: 3800000,
+    co2: 0,
+    kw: 125,
+    weightKg: 1980,
+    preOct2020: false,
+    novaExempt: false,
+    usedFactorPct: 100
+  })
+});
+
+const MAX_PRICE_CENTS = 100_000_000; // EUR 1,000,000.00
+const MAX_CO2 = 600;
+const MAX_KW = 1500;
+const MAX_WEIGHT_KG = 3500;
+
+function isLawReviewDue(now = new Date()) {
+  const dateObj = now instanceof Date ? now : new Date(now);
+  if (Number.isNaN(dateObj.getTime())) return false;
+  const parts = LAW_META.reviewDue.split('-').map(Number);
+  const dueUtc = Date.UTC(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
+  const currentUtc = Date.UTC(dateObj.getUTCFullYear(), dateObj.getUTCMonth(), dateObj.getUTCDate());
+  return currentUtc >= dueUtc;
+}
+
+function clampInt(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n)));
+}
+
+function parseEuroToCents(raw, fallback = 0) {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw)) return fallback;
+    return clampInt(raw * 100, 0, MAX_PRICE_CENTS, fallback);
+  }
+  const text = String(raw ?? '').trim().replace(/\s+/g, '');
+  if (!text) return 0;
+  // Accept German "28.000,50" or English "28,000.50" or plain "28000"
+  let cleaned = text.replace(/[^0-9.,]/g, '');
+  if (!cleaned) return fallback;
+  const lastComma = cleaned.lastIndexOf(',');
+  const lastDot = cleaned.lastIndexOf('.');
+  if (lastComma > lastDot) {
+    cleaned = cleaned.replaceAll('.', '').replace(',', '.');
+  } else if (lastDot > lastComma && lastComma !== -1) {
+    cleaned = cleaned.replaceAll(',', '');
+  } else if (lastComma !== -1 && lastDot === -1) {
+    const decimals = cleaned.length - lastComma - 1;
+    cleaned = decimals <= 2 ? cleaned.replace(',', '.') : cleaned.replace(',', '');
+  } else if (lastDot !== -1 && lastComma === -1) {
+    const parts = cleaned.split('.');
+    if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3 && parts[0].length >= 1)) {
+      cleaned = cleaned.replaceAll('.', '');
+    }
+  }
+  const match = /^(\d+)(?:\.(\d+))?$/.exec(cleaned);
+  if (!match) return fallback;
+  const euros = Number(match[1]);
+  const frac = (match[2] || '').padEnd(2, '0').slice(0, 3);
+  const centsTwo = Number(frac.slice(0, 2));
+  const roundUp = frac.length === 3 && Number(frac[2]) >= 5 ? 1 : 0;
+  return clampInt(euros * 100 + centsTwo + roundUp, 0, MAX_PRICE_CENTS, fallback);
+}
+
+function defaultState() {
+  return { ...PRESETS.golf };
+}
+
+function normalizeState(input = {}) {
+  const taxYear = Number(input.taxYear) === 2025 ? 2025 : 2026;
+  const powertrain = input.powertrain === 'bev' ? 'bev' : 'ice';
+  const priceType = input.priceType === 'grossExclNova' ? 'grossExclNova' : 'net';
+  const priceCents = clampInt(input.priceCents, 0, MAX_PRICE_CENTS, PRESETS.golf.priceCents);
+  const co2 = powertrain === 'bev' ? 0 : clampInt(input.co2, 0, MAX_CO2, PRESETS.golf.co2);
+  const kw = clampInt(input.kw, 1, MAX_KW, PRESETS.golf.kw);
+  const weightKg = clampInt(input.weightKg, 500, MAX_WEIGHT_KG, PRESETS.ev.weightKg);
+  const preOct2020 = powertrain === 'ice' && Boolean(input.preOct2020);
+  const novaExempt = Boolean(input.novaExempt);
+  const usedFactorPct = clampInt(input.usedFactorPct, 10, 100, 100);
+  return {
+    taxYear,
+    powertrain,
+    priceType,
+    priceCents,
+    co2,
+    kw,
+    weightKg,
+    preOct2020,
+    novaExempt,
+    usedFactorPct
+  };
+}
+
+function calculateBevMvst(kw, weightKg) {
+  // VersStG § 6 Abs. 3 Z 1 (effective April 1, 2025 for pure BEV passenger cars M1):
+  // Power: 30-min continuous kW minus 45 kW (min 10 kW): 0.25 (first 35), 0.35 (next 25), 0.45 (>60)
+  // Weight: curb weight kg minus 900 kg (min 200 kg): 0.015 (first 500), 0.030 (next 700), 0.045 (>1200)
+  const effKw = Math.max(10, kw - 45);
+  const kwTier1 = Math.min(effKw, 35) * 25;
+  const kwTier2 = Math.min(Math.max(0, effKw - 35), 25) * 35;
+  const kwTier3 = Math.max(0, effKw - 60) * 45;
+  const powerCents = Math.round(kwTier1 + kwTier2 + kwTier3);
+
+  const effKg = Math.max(200, weightKg - 900);
+  const kgTier1 = Math.min(effKg, 500) * 15; // tenths of euro cent (0.015 EUR = 1.5 cents)
+  const kgTier2 = Math.min(Math.max(0, effKg - 500), 700) * 30;
+  const kgTier3 = Math.max(0, effKg - 1200) * 45;
+  const secondaryCents = Math.round((kgTier1 + kgTier2 + kgTier3) / 10);
+
+  return {
+    effKw,
+    effSecondary: effKg,
+    powerCents,
+    secondaryCents,
+    monthlyCents: powerCents + secondaryCents
+  };
+}
+
+function calculatePreOct2020Mvst(kw) {
+  // Legacy VersStG kW-only formula (annual payment base per month):
+  // First 24 kW free; 25-90 kW: 0.62 EUR; 91-110 kW: 0.66 EUR; >110 kW: 0.75 EUR; min 6.20 EUR/mo
+  const effKw = Math.max(0, kw - 24);
+  const t1 = Math.min(effKw, 66) * 62;
+  const t2 = Math.min(Math.max(0, effKw - 66), 20) * 66;
+  const t3 = Math.max(0, effKw - 86) * 75;
+  const powerCents = Math.max(620, Math.round(t1 + t2 + t3));
+  return {
+    effKw,
+    effSecondary: 0,
+    powerCents,
+    secondaryCents: 0,
+    monthlyCents: powerCents
+  };
+}
+
+function calculateAustriaCarTax(input) {
+  const s = normalizeState(input);
+  const rule = YEAR_RULES[s.taxYear];
+
+  // 1. Purchase price & 20% Austrian VAT (USt) in exact integer cents
+  let netCents = 0;
+  let vatCents = 0;
+  let grossExclNovaCents = 0;
+  if (s.priceType === 'net') {
+    netCents = s.priceCents;
+    vatCents = Math.round(netCents * 20 / 100);
+    grossExclNovaCents = netCents + vatCents;
+  } else {
+    grossExclNovaCents = s.priceCents;
+    netCents = Math.round(grossExclNovaCents * 100 / 120);
+    vatCents = grossExclNovaCents - netCents;
+  }
+
+  // 2. NoVA (Normverbrauchsabgabe)
+  let novaRatePct = 0;
+  let novaBaseCents = 0;
+  let malusGrams = 0;
+  let malusCents = 0;
+  let deductionAppliedCents = 0;
+  let novaFullCents = 0;
+  let novaCents = 0;
+  const isEvExempt = s.powertrain === 'bev';
+
+  if (!isEvExempt && !s.novaExempt) {
+    const rawPct = (s.co2 - rule.novaThresholdCo2) / 5;
+    novaRatePct = rawPct <= 0 ? 0 : Math.min(rule.novaMaxRatePct, Math.round(rawPct));
+    novaBaseCents = Math.round(netCents * novaRatePct / 100);
+    malusGrams = Math.max(0, s.co2 - rule.malusThresholdCo2);
+    malusCents = malusGrams * rule.malusPerGramCents;
+
+    const grossNova = novaBaseCents + malusCents;
+    if (grossNova > 0) {
+      novaFullCents = Math.max(0, grossNova - rule.novaDeductionCents);
+      deductionAppliedCents = grossNova - novaFullCents;
+      novaCents = s.usedFactorPct < 100
+        ? Math.round(novaFullCents * s.usedFactorPct / 100)
+        : novaFullCents;
+    }
+  }
+
+  const totalOnRoadCents = netCents + vatCents + novaCents;
+
+  // 3. Monthly Motorbezogene Versicherungssteuer (mVSt)
+  let mvst;
+  if (s.powertrain === 'bev') {
+    mvst = calculateBevMvst(s.kw, s.weightKg);
+  } else if (s.preOct2020) {
+    mvst = calculatePreOct2020Mvst(s.kw);
+  } else {
+    const effKw = Math.max(5, s.kw - rule.mvstKwFree);
+    const effCo2 = Math.max(5, s.co2 - rule.mvstCo2Free);
+    const powerCents = effKw * rule.mvstUnitCents;
+    const secondaryCents = effCo2 * rule.mvstUnitCents;
+    mvst = {
+      effKw,
+      effSecondary: effCo2,
+      powerCents,
+      secondaryCents,
+      monthlyCents: powerCents + secondaryCents
+    };
+  }
+
+  const annualMvstCents = mvst.monthlyCents * 12;
+  const fiveYearTotalTaxCents = novaCents + annualMvstCents * 5;
+
+  return {
+    state: s,
+    rule,
+    netCents,
+    vatCents,
+    grossExclNovaCents,
+    isEvExempt,
+    novaRatePct,
+    novaBaseCents,
+    malusGrams,
+    malusCents,
+    hasMalus: malusCents > 0,
+    deductionAppliedCents,
+    novaFullCents,
+    novaCents,
+    totalOnRoadCents,
+    mvstPowerCents: mvst.powerCents,
+    mvstSecondaryCents: mvst.secondaryCents,
+    mvstEffKw: mvst.effKw,
+    mvstEffSecondary: mvst.effSecondary,
+    monthlyMvstCents: mvst.monthlyCents,
+    annualMvstCents,
+    fiveYearTotalTaxCents
+  };
+}
+
+function compareVehicles(resultA, resultB) {
+  if (!resultA || !resultB) return null;
+  return {
+    novaDeltaCents: resultB.novaCents - resultA.novaCents,
+    monthlyDeltaCents: resultB.monthlyMvstCents - resultA.monthlyMvstCents,
+    annualDeltaCents: resultB.annualMvstCents - resultA.annualMvstCents,
+    onRoadDeltaCents: resultB.totalOnRoadCents - resultA.totalOnRoadCents,
+    fiveYearDeltaCents: resultB.fiveYearTotalTaxCents - resultA.fiveYearTotalTaxCents
+  };
+}
+
+function encodeHashState(state) {
+  const s = normalizeState(state);
+  const p = new URLSearchParams();
+  p.set('y', String(s.taxYear));
+  p.set('pt', s.powertrain);
+  p.set('ptp', s.priceType === 'grossExclNova' ? 'g' : 'n');
+  p.set('p', String(s.priceCents));
+  p.set('c', String(s.co2));
+  p.set('k', String(s.kw));
+  p.set('w', String(s.weightKg));
+  if (s.preOct2020) p.set('pre', '1');
+  if (s.novaExempt) p.set('ex', '1');
+  if (s.usedFactorPct < 100) p.set('uf', String(s.usedFactorPct));
+  return '#' + p.toString();
+}
+
+function decodeHashState(hashStr) {
+  const raw = String(hashStr ?? '').replace(/^#/, '');
+  if (!raw || !raw.includes('=')) return null;
+  const p = new URLSearchParams(raw);
+  if (!p.has('p') && !p.has('k')) return null;
+  return normalizeState({
+    taxYear: p.get('y') === '2025' ? 2025 : 2026,
+    powertrain: p.get('pt') === 'bev' ? 'bev' : 'ice',
+    priceType: p.get('ptp') === 'g' ? 'grossExclNova' : 'net',
+    priceCents: Number(p.get('p')),
+    co2: Number(p.get('c')),
+    kw: Number(p.get('k')),
+    weightKg: Number(p.get('w')),
+    preOct2020: p.get('pre') === '1',
+    novaExempt: p.get('ex') === '1',
+    usedFactorPct: p.has('uf') ? Number(p.get('uf')) : 100
+  });
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    YEAR_RULES,
+    PRESETS,
+    MAX_PRICE_CENTS,
+    isLawReviewDue,
+    parseEuroToCents,
+    defaultState,
+    normalizeState,
+    calculateAustriaCarTax,
+    compareVehicles,
+    encodeHashState,
+    decodeHashState
+  };
+}
 </script>
 <script>
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'at-nova-car.language';
+const langStorageKey = 'at-nova-car.language';
+const stateStorageKey = 'at-nova-car.state';
+const compareStorageKey = 'at-nova-car.compareA';
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
+let undoHandler = null;
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
+
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) {
+  language.add(new Option(text.name, code));
+}
+
+let state = loadInitialState();
+let compareA = loadCompareA();
+let activePreset = detectMatchingPreset(state);
+let activeTab = 'inputs';
+let lastUndoSnapshot = null;
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function tMap() {
+  return messages[currentLang()];
+}
+
+function formatEur(cents, signed = false) {
+  const code = currentLang() === 'de' ? 'de-AT' : 'en-IE';
+  const abs = Math.abs(cents) / 100;
+  const formatted = new Intl.NumberFormat(code, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(abs);
+  if (signed) {
+    if (cents > 0) return '+' + formatted + ' €';
+    if (cents < 0) return '−' + formatted + ' €';
+    return formatted + ' €';
+  }
+  return (cents < 0 ? '−' : '') + formatted + ' €';
+}
+
+function showToast(message, undoFn = null, durationMs = 2600) {
   if (!toast) return;
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  undoHandler = typeof undoFn === 'function' ? undoFn : null;
+  toastText.textContent = String(message ?? '');
+  if (undoBtn) undoBtn.hidden = !undoHandler;
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
+  toastTimer = setTimeout(hideToast, undoHandler ? 4200 : durationMs);
 }
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoHandler = null;
+  if (undoBtn) undoBtn.hidden = true;
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    const fn = undoHandler;
+    hideToast();
+    if (fn) fn();
+  };
+}
+
+function loadInitialState() {
+  const fromHash = decodeHashState(location.hash);
+  if (fromHash) return fromHash;
+  try {
+    const raw = localStorage.getItem(stateStorageKey);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch {}
+  return defaultState();
+}
+
+function loadCompareA() {
+  try {
+    const raw = localStorage.getItem(compareStorageKey);
+    if (raw) return normalizeState(JSON.parse(raw));
+  } catch {}
+  return null;
+}
+
+function saveState() {
+  try { localStorage.setItem(stateStorageKey, JSON.stringify(state)); } catch {}
+}
+
+function saveCompareA() {
+  try {
+    if (compareA) localStorage.setItem(compareStorageKey, JSON.stringify(compareA));
+    else localStorage.removeItem(compareStorageKey);
+  } catch {}
+}
+
+function detectMatchingPreset(s) {
+  for (const p of Object.values(PRESETS)) {
+    if (
+      s.taxYear === p.taxYear &&
+      s.powertrain === p.powertrain &&
+      s.priceType === p.priceType &&
+      s.priceCents === p.priceCents &&
+      s.co2 === p.co2 &&
+      s.kw === p.kw &&
+      s.weightKg === p.weightKg &&
+      !s.preOct2020 &&
+      !s.novaExempt &&
+      s.usedFactorPct === 100
+    ) return p.id;
+  }
+  return '';
+}
+
+function isDirtyState() {
+  return Boolean(compareA) || detectMatchingPreset(state) !== 'golf';
+}
+
+function syncInputsFromState() {
+  el('priceInput').value = (state.priceCents / 100).toFixed(state.priceCents % 100 === 0 ? 0 : 2);
+  el('co2Input').value = String(state.co2);
+  el('kwInput').value = String(state.kw);
+  el('weightInput').value = String(state.weightKg);
+  el('preOct2020Input').checked = state.preOct2020;
+  el('novaExemptInput').checked = state.novaExempt;
+  el('usedFactorInput').value = String(state.usedFactorPct);
+}
+
+function renderReviewBanner() {
+  const banner = el('lawReviewBanner');
+  if (banner) banner.hidden = !isLawReviewDue();
+}
+
+function render() {
+  const t = tMap();
+  const isBev = state.powertrain === 'bev';
+
+  el('year2026Btn').setAttribute('aria-pressed', String(state.taxYear === 2026));
+  el('year2025Btn').setAttribute('aria-pressed', String(state.taxYear === 2025));
+  el('ptIceBtn').setAttribute('aria-pressed', String(!isBev));
+  el('ptBevBtn').setAttribute('aria-pressed', String(isBev));
+  el('priceTypeNetBtn').setAttribute('aria-pressed', String(state.priceType === 'net'));
+  el('priceTypeGrossBtn').setAttribute('aria-pressed', String(state.priceType === 'grossExclNova'));
+
+  el('co2Field').hidden = isBev;
+  el('weightField').hidden = !isBev;
+  el('preOct2020Row').hidden = isBev;
+  el('kwLabel').textContent = isBev ? t.kwLabelBev : t.kwLabelIce;
+
+  for (const btn of document.querySelectorAll('.preset-btn')) {
+    btn.classList.toggle('is-active', btn.dataset.preset === activePreset);
+  }
+
+  const res = calculateAustriaCarTax(state);
+
+  // KPI cards & mobile bar
+  el('outNova').textContent = formatEur(res.novaCents);
+  el('mOutNova').textContent = formatEur(res.novaCents);
+  el('outMvstMonth').textContent = formatEur(res.monthlyMvstCents);
+  el('mOutMvst').textContent = formatEur(res.monthlyMvstCents);
+  el('outMvstYear').textContent = formatEur(res.annualMvstCents) + ' ' + t.perYearSuffix;
+  el('outOnRoad').textContent = formatEur(res.totalOnRoadCents);
+  el('outFiveYear').textContent = t.fiveYearPrefix + ': ' + formatEur(res.fiveYearTotalTaxCents);
+
+  const badge = el('outNovaBadge');
+  badge.classList.toggle('is-warn', res.hasMalus);
+  if (res.isEvExempt) badge.textContent = t.rateBadgeEv;
+  else if (state.novaExempt) badge.textContent = t.rateBadgeExempt;
+  else if (res.novaRatePct >= 80) badge.textContent = t.rateBadgeCap;
+  else badge.textContent = res.novaRatePct + '%';
+
+  const malusFlag = el('outMalusFlag');
+  malusFlag.hidden = !res.hasMalus;
+  malusFlag.textContent = res.hasMalus ? (t.malusTag + ' (+' + formatEur(res.malusCents) + ')') : '';
+
+  // Detailed breakdown
+  el('bdNet').textContent = formatEur(res.netCents);
+  el('bdVat').textContent = formatEur(res.vatCents);
+  el('bdRateNote').textContent = '(' + res.novaRatePct + '%)';
+  el('bdNovaBase').textContent = formatEur(res.novaBaseCents);
+  el('bdMalusRow').hidden = !res.hasMalus;
+  el('bdMalusNote').textContent = res.hasMalus ? '(+' + res.malusGrams + ' g)' : '';
+  el('bdMalus').textContent = formatEur(res.malusCents);
+  el('bdDeduction').textContent = res.deductionAppliedCents > 0 ? '−' + formatEur(res.deductionAppliedCents) : formatEur(0);
+  el('bdNovaTotal').textContent = formatEur(res.novaCents);
+  el('bdOnRoad').textContent = formatEur(res.totalOnRoadCents);
+
+  // mVSt split
+  el('bdMvstPowerNote').textContent = '(' + res.mvstEffKw + ' kW eff.)';
+  el('bdMvstPower').textContent = formatEur(res.mvstPowerCents);
+  el('bdMvstSecondaryRow').hidden = state.preOct2020 && !isBev;
+  el('bdMvstSecondaryLabel').textContent = isBev ? t.rowMvstWeight : t.rowMvstCo2;
+  el('bdMvstSecondaryNote').textContent = isBev
+    ? '(' + res.mvstEffSecondary + ' kg eff.)'
+    : '(' + res.mvstEffSecondary + ' g eff.)';
+  el('bdMvstSecondary').textContent = formatEur(res.mvstSecondaryCents);
+  el('bdMvstMonth').textContent = formatEur(res.monthlyMvstCents);
+  el('bdMvstYear').textContent = formatEur(res.annualMvstCents);
+
+  // Compare panel
+  const compareCard = el('compareCard');
+  el('pinCompareLabel').textContent = compareA ? t.updateCompareBtn : t.pinCompareBtn;
+  if (compareA) {
+    compareCard.hidden = false;
+    const resA = calculateAustriaCarTax(compareA);
+    const cmp = compareVehicles(resA, res);
+    el('cmpNovaA').textContent = formatEur(resA.novaCents);
+    el('cmpNovaB').textContent = formatEur(res.novaCents);
+    setDeltaCell(el('cmpNovaD'), cmp.novaDeltaCents);
+
+    el('cmpMvstA').textContent = formatEur(resA.monthlyMvstCents);
+    el('cmpMvstB').textContent = formatEur(res.monthlyMvstCents);
+    setDeltaCell(el('cmpMvstD'), cmp.monthlyDeltaCents);
+
+    el('cmpFiveA').textContent = formatEur(resA.fiveYearTotalTaxCents);
+    el('cmpFiveB').textContent = formatEur(res.fiveYearTotalTaxCents);
+    setDeltaCell(el('cmpFiveD'), cmp.fiveYearDeltaCents);
+  } else {
+    compareCard.hidden = true;
+  }
+
+  const ts = el('printTimestamp');
+  if (ts) ts.textContent = new Date().toISOString().slice(0, 10) + ' · ' + RELEASE;
+}
+
+function setDeltaCell(cell, deltaCents) {
+  cell.textContent = formatEur(deltaCents, true);
+  cell.classList.remove('delta-pos', 'delta-neg');
+  if (deltaCents > 0) cell.classList.add('delta-pos');
+  else if (deltaCents < 0) cell.classList.add('delta-neg');
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
   const fb = el('feedback');
@@ -863,70 +2031,189 @@ function translate() {
     const params = new URLSearchParams({ app: 'at-nova-car', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  renderReviewBanner();
+  render();
 }
+
+function updateState(patch, clearPreset = true) {
+  state = normalizeState({ ...state, ...patch });
+  activePreset = clearPreset ? detectMatchingPreset(state) : activePreset;
+  saveState();
+  render();
+}
+
+function applyPreset(key) {
+  const preset = PRESETS[key];
+  if (!preset) return;
+  state = normalizeState(preset);
+  activePreset = key;
+  syncInputsFromState();
+  saveState();
+  render();
+}
+
+function buildSummaryText() {
+  const t = tMap();
+  const res = calculateAustriaCarTax(state);
+  const ptName = state.powertrain === 'bev' ? t.ptBev : t.ptIce;
+  const specLine = state.powertrain === 'bev'
+    ? `${state.kw} kW P.2 · ${state.weightKg} kg`
+    : `${state.kw} kW · ${state.co2} g/km CO₂`;
+  return [
+    `${t.appTitle} (${state.taxYear}) — ${ptName} (${specLine})`,
+    `${t.rowNet}: ${formatEur(res.netCents)} | ${t.heroNovaLabel}: ${formatEur(res.novaCents)} (${res.novaRatePct}%)`,
+    `${t.heroMvstLabel}: ${formatEur(res.monthlyMvstCents)} (${formatEur(res.annualMvstCents)} ${t.perYearSuffix})`,
+    `${t.heroOnRoadLabel}: ${formatEur(res.totalOnRoadCents)}`
+  ].join('\n');
+}
+
+async function copyOrShare(isShare) {
+  const t = tMap();
+  const summary = buildSummaryText();
+  const hash = encodeHashState(state);
+  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  const url = base ? base + hash : '';
+  const fullText = url ? `${summary}\n${url}` : summary;
+
+  if (isShare && typeof navigator.share === 'function') {
+    try {
+      await navigator.share(url ? { title: document.title, text: summary, url } : { title: document.title, text: summary });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(isShare ? fullText : summary);
+      showToast(isShare ? t.shareCopied : t.summaryCopied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = isShare ? fullText : summary;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? (isShare ? t.shareCopied : t.summaryCopied) : t.shareFailed);
+  } catch {
+    showToast(t.shareFailed);
+  }
+}
+
+function setMobileTab(tab) {
+  activeTab = tab === 'results' ? 'results' : 'inputs';
+  el('tabInputs').setAttribute('aria-selected', String(activeTab === 'inputs'));
+  el('tabResults').setAttribute('aria-selected', String(activeTab === 'results'));
+  el('panelInputs').classList.toggle('is-active', activeTab === 'inputs');
+  el('panelResults').classList.toggle('is-active', activeTab === 'results');
+  const mkpi = el('mobileKpiBar');
+  if (mkpi) mkpi.hidden = (activeTab === 'results');
+}
+
+el('tabInputs').onclick = () => setMobileTab('inputs');
+el('tabResults').onclick = () => setMobileTab('results');
+
+for (const btn of document.querySelectorAll('.preset-btn')) {
+  btn.onclick = () => applyPreset(btn.dataset.preset);
+}
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  applyPreset('golf');
+  showToast(tMap().resetDone, () => {
+    if (!lastUndoSnapshot) return;
+    state = normalizeState(lastUndoSnapshot);
+    activePreset = detectMatchingPreset(state);
+    syncInputsFromState();
+    saveState();
+    render();
+    showToast(tMap().undone);
+  });
+};
+
+el('year2026Btn').onclick = () => updateState({ taxYear: 2026 });
+el('year2025Btn').onclick = () => updateState({ taxYear: 2025 });
+el('ptIceBtn').onclick = () => {
+  const nextCo2 = state.co2 === 0 ? PRESETS.golf.co2 : state.co2;
+  updateState({ powertrain: 'ice', co2: nextCo2 });
+  el('co2Input').value = String(state.co2);
+};
+el('ptBevBtn').onclick = () => {
+  updateState({ powertrain: 'bev', co2: 0 });
+};
+el('priceTypeNetBtn').onclick = () => updateState({ priceType: 'net' });
+el('priceTypeGrossBtn').onclick = () => updateState({ priceType: 'grossExclNova' });
+
+el('priceInput').oninput = () => {
+  const cents = parseEuroToCents(el('priceInput').value, state.priceCents);
+  updateState({ priceCents: cents });
+};
+el('co2Input').oninput = () => {
+  const val = Number(el('co2Input').value.replace(/[^0-9]/g, '') || 0);
+  updateState({ co2: val });
+};
+el('kwInput').oninput = () => {
+  const val = Number(el('kwInput').value.replace(/[^0-9]/g, '') || 1);
+  updateState({ kw: val });
+};
+el('weightInput').oninput = () => {
+  const val = Number(el('weightInput').value.replace(/[^0-9]/g, '') || 500);
+  updateState({ weightKg: val });
+};
+el('preOct2020Input').onchange = () => updateState({ preOct2020: el('preOct2020Input').checked });
+el('novaExemptInput').onchange = () => updateState({ novaExempt: el('novaExemptInput').checked });
+el('usedFactorInput').oninput = () => {
+  const val = Number(el('usedFactorInput').value.replace(/[^0-9]/g, '') || 100);
+  updateState({ usedFactorPct: val });
+};
+for (const id of ['priceInput', 'co2Input', 'kwInput', 'weightInput', 'usedFactorInput']) {
+  el(id).onblur = () => syncInputsFromState();
+}
+
+el('pinCompareBtn').onclick = () => {
+  compareA = { ...state };
+  saveCompareA();
+  render();
+  showToast(tMap().comparePinned);
+};
+
+el('clearCompareBtn').onclick = () => {
+  compareA = null;
+  saveCompareA();
+  render();
+};
+
+el('share').onclick = () => copyOrShare(true);
+el('copyBtn').onclick = () => copyOrShare(false);
+el('printBtn').onclick = () => {
+  if (typeof window.print === 'function') window.print();
+};
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(langStorageKey, choice);
+    else localStorage.removeItem(langStorageKey);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
-  };
-}
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+syncInputsFromState();
+translate();
 </script>
 </body>
 </html>

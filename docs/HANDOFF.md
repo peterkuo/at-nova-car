@@ -1,41 +1,43 @@
 # at-nova-car 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與目前狀態（2026-12-28）
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **專案識別**：`at-nova-car`（顯示名稱：`AT Car NoVA & Motor Tax`／奧地利購車 NoVA 與馬力稅）
+- **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 **`data-region="AT"`**（Austria）
+- **目前版本**：**`v001 · Beta`**（`version.js` 為 `v001`，頁首低調純文字 `v001 · Beta by TaiOne`）
+- **語系範圍（Beta）**：雙語 `['de', 'en']`，首選非德語自動回退 `en`；`#language` 收折於「？」彈窗頂端（`R127`），手機 `390×844` `<header>` 單行 44px。
+- **發布狀態**：已完成本機開發、硬防線與評審團 2.1 驗收並乾淨提交本機 `main`；**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**（`R181` 單線解耦，嚴禁開發對話各自 `gh repo create`）。
 
-## 預覽編號
+## 驗收與評審團 2.1 紀錄
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- `node tools/prepare-preview.mjs`：產出 `v001` 與 `offline.html`。
+- `node --test tools/verify.mjs`：21/21 全數通過（含 `LAW_META`、2025/2026 NoVA 與 mVSt 整數分零尾差測試、BEV 0% NoVA + post-04/2025 功率／車重階梯稅、Groß→Net 反推守恆、UTC `reviewDue` 邊界、R127/R110/R053 DOM 檢查、18 語 `directory-names.json` 檢查）。
+- `node ../webapp-kit/tools/stability-lint.mjs . --strict`：**0 error(s), 0 warn(s)**。
+- `node ../webapp-kit/tools/stability-smoke.mjs .`：**8/8 gates PASS**。
+- **獨立唯讀「評審團 2.1」實機截圖審查**：
+  - Round 1：88/100（指出 2 項 P1：小重設鈕／重複範例鈕、手機分頁二重複 KPI 條；1 項 P2：桌機對比捲軸截斷與標題截字）。
+  - Round 2：88/100（修完上輪後，指出 `@media screen` 限縮 R105 導致 `@media print` 印出 `[hidden]` 節點之 P1）。
+  - **Final（Round 3）**：**93 / 100（PASS，0 P0 / 0 P1）**，桌機 `1280×800` `shRatio=1.00`（對比態 `1.18`）、手機 `390×844` `shRatio=1.01 / 1.07`、`headerH=44px`、A4 列印單頁乾淨。隨後已順手補齊 A4 表頭頂置翻譯與失焦數值夾緊同步，並再次通過全套自動化防線。
 
-## 歷史版本
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /at-nova-car/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 at-nova-car 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+| 語系 | 公開清單名稱（`directory-names.json`） | 一句話簡介草稿 |
+| --- | --- | --- |
+| `en` | Austria Car NoVA & Motor Tax | Calculate Austria car NoVA registration tax and monthly motor tax (kW + CO₂ / EV) offline. |
+| `zh-TW` | 奧地利購車 NoVA 與馬力稅 | 離線試算奧地利購車一次性 NoVA 註冊稅與每月馬力／CO₂ 稅（含純電與減免），適用奧地利。 |
+| `zh-CN` | 奥地利购车 NoVA 与马力税 | 离线试算奥地利购车一次性 NoVA 注册税与每月马力／CO₂ 税（含纯电与减免），适用奥地利。 |
+| `ja` | オーストリア自動車税（NoVA・mVSt） | オーストリアの自動車登録税 NoVA と月額自動車税（kW・CO₂・EV）をオフラインで試算。 |
+| `ko` | 오스트리아 자동차세 (NoVA·mVSt) | 오스트리아 차량 등록세 NoVA 및 월간 자동차세(kW·CO₂·EV)를 오프라인으로 계산합니다. |
+| `es` | NoVA e Impuesto de Motor (Austria) | Calcula sin conexión el impuesto NoVA y la tasa mensual del motor (kW + CO₂ / EV) en Austria. |
+| `pt` | NoVA e Imposto Automóvel (Áustria) | Calcule offline a taxa NoVA e o imposto automóvel mensal (kW + CO₂ / EV) na Áustria. |
+| `fr` | NoVA et taxe auto (Autriche) | Calculez hors ligne la taxe NoVA et la taxe moteur mensuelle (kW + CO₂ / EV) en Autriche. |
+| `de` | NoVA & Kfz-Steuer Rechner (AT) | Österreichische NoVA und monatliche motorbezogene Versicherungssteuer (kW + CO₂ / E-Auto) offline berechnen. |
+| `it` | NoVA e tassa auto (Austria) | Calcola offline la tassa NoVA e l’imposta mensile sul motore (kW + CO₂ / EV) in Austria. |
+| `ru` | Налог NoVA и автоналог (Австрия) | Офлайн-расчёт австрийского налога NoVA и ежемесячного автоналога (кВт + CO₂ / электро). |
+| `tr` | Avusturya NoVA ve Motor Vergisi | Avusturya araç NoVA kayıt vergisi ve aylık motor vergisini (kW + CO₂ / EV) çevrimdışı hesaplayın. |
+| `ar` | ضريبة السيارات NoVA والمحرك (النمسا) | احسب ضريبة تسجيل السيارات NoVA وضريبة المحرك الشهرية في النمسا دون إنترنت. |
+| `hi` | ऑस्ट्रिया कार NoVA व मोटर कर | ऑस्ट्रिया कार NoVA पंजीकरण कर और मासिक मोटर कर (kW + CO₂ / EV) ऑफ़लाइन गणना करें। |
+| `bn` | অস্ট্রিয়া গাড়ি NoVA ও মোটর কর | অস্ট্রিয়ার গাড়ির NoVA নিবন্ধন কর ও মাসিক মোটর কর (kW + CO₂ / EV) অফলাইনে হিসাব করুন। |
+| `id` | Pajak Mobil NoVA & Motor (Austria) | Hitung pajak registrasi mobil NoVA dan pajak motor bulanan Austria (kW + CO₂ / EV) secara luring. |
+| `vi` | Thuế xe NoVA & Động cơ (Áo) | Tính ngoại tuyến thuế đăng ký xe NoVA và thuế động cơ hằng tháng tại Áo (kW + CO₂ / EV). |
+| `th` | ภาษีรถยนต์ NoVA และมอเตอร์ (ออสเตรีย) | คำนวณภาษีจดทะเบียนรถ NoVA และภาษีมอเตอร์รายเดือนของออสเตรียแบบออฟไลน์ |
