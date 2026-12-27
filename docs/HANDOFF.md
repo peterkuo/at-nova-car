@@ -41,3 +41,11 @@
 | `id` | Pajak Mobil NoVA & Motor (Austria) | Hitung pajak registrasi mobil NoVA dan pajak motor bulanan Austria (kW + CO₂ / EV) secara luring. |
 | `vi` | Thuế xe NoVA & Động cơ (Áo) | Tính ngoại tuyến thuế đăng ký xe NoVA và thuế động cơ hằng tháng tại Áo (kW + CO₂ / EV). |
 | `th` | ภาษีรถยนต์ NoVA และมอเตอร์ (ออสเตรีย) | คำนวณภาษีจดทะเบียนรถ NoVA และภาษีมอเตอร์รายเดือนของออสเตรียแบบออฟไลน์ |
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T17:39:43.101Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/at-nova-car（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/at-nova-car/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs at-nova-car --sync --queue` 投遞至 `webApps` 待合批收錄。
