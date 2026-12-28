@@ -122,11 +122,12 @@ function parseEuroToCents(raw, fallback = 0) {
   const text = String(raw ?? '').trim().replace(/\s+/g, '');
   if (!text) return 0;
   // Accept German "28.000,50" or English "28,000.50" or plain "28000"
-  let cleaned = text.replace(/[^0-9.,]/g, '');
+  if (!/^[0-9.,]+$/.test(text)) return fallback;
+  let cleaned = text;
   if (!cleaned) return fallback;
   const lastComma = cleaned.lastIndexOf(',');
   const lastDot = cleaned.lastIndexOf('.');
-  if (lastComma > lastDot) {
+  if (lastComma > lastDot && lastDot !== -1) {
     cleaned = cleaned.replaceAll('.', '').replace(',', '.');
   } else if (lastDot > lastComma && lastComma !== -1) {
     cleaned = cleaned.replaceAll(',', '');
