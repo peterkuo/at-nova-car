@@ -1,0 +1,56 @@
+{
+  "slug": "at-nova-car",
+  "region": "AT",
+  "modelFamily": "M04",
+  "defaultLang": "de",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f6f4ef",
+  "displayNameEn": "Austria NoVA Car Registration Tax Calculator (2026)",
+  "displayNameZh": "奧地利購車 NoVA 註冊稅試算 (2026)",
+  "shortName": "AT NoVA 2026",
+  "descriptionEn": "Calculate Austrian 2026 Normverbrauchsabgabe (NoVA) car registration tax: (WLTP CO2 - 94 g/km) / 5, 80% cap, -€350 deduction, €80/g malus over 155 g/km, 0% BEV exemption, and 20% VAT on-road total offline.",
+  "langs": ["de", "en", "zh-TW"],
+  "presets": {
+    "compact124": {
+      "netPriceEur": "30000.00",
+      "co2WltpGPerKm": "124"
+    },
+    "malusBound155": {
+      "netPriceEur": "40000.00",
+      "co2WltpGPerKm": "155"
+    },
+    "suvMalus180": {
+      "netPriceEur": "50000.00",
+      "co2WltpGPerKm": "180"
+    },
+    "bevExempt0": {
+      "netPriceEur": "40000.00",
+      "co2WltpGPerKm": "0"
+    }
+  },
+  "directoryNames": {
+    "en": "Austria Car NoVA & Motor Tax",
+    "zh-TW": "奧地利購車 NoVA 與馬力稅",
+    "zh-CN": "奥地利购车 NoVA 与马力税",
+    "ja": "オーストリア自動車税（NoVA・mVSt）",
+    "ko": "오스트리아 자동차세 (NoVA·mVSt)",
+    "es": "NoVA e Impuesto de Motor (Austria)",
+    "pt": "NoVA e Imposto Automóvel (Áustria)",
+    "fr": "NoVA et taxe auto (Autriche)",
+    "de": "NoVA & Kfz-Steuer Rechner (AT)",
+    "it": "NoVA e tassa auto (Austria)",
+    "ru": "Налог NoVA и автоналог (Австрия)",
+    "tr": "Avusturya NoVA ve Motor Vergisi",
+    "ar": "ضريبة السيارات NoVA والمحرك (النمسا)",
+    "hi": "ऑस्ट्रिया कार NoVA व मोटर कर",
+    "bn": "অস্ট্রিয়া গাড়ি NoVA ও মোটর কর",
+    "id": "Pajak Mobil NoVA & Motor (Austria)",
+    "vi": "Thuế xe NoVA & Động cơ (Áo)",
+    "th": "ภาษีรถยนต์ NoVA และมอเตอร์ (ออสเตรีย)"
+  },
+  "lawScopeZh": "奧地利 2026 Normverbrauchsabgabe（NoVA）購車註冊稅（WLTP CO₂ 扣除額 94 g/km、除以 5 四捨五入、上限 80%、定額減免 -€350、超過 155 g/km 每克 +€80 Malus、純電 BEV 0 g/km 免稅與 20% USt 總價）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "奧地利 2026 NoVA 購車註冊稅即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（NoVA 稅額、NoVA 稅率%、含稅總價）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算奧地利 2026 NoVA 註冊稅（94 g/km 門檻、Malus 與純電免稅）",
+  "desktopReasonZh": "桌面瀏覽器核對奧地利 2026 BMF NoVA 條文公式、Malus 明細與 A4 列印存檔"
+}

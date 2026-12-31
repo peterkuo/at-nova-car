@@ -1,485 +1,480 @@
 'use strict';
 
-const el = id => document.getElementById(id);
-const langStorageKey = 'at-nova-car.language';
-const stateStorageKey = 'at-nova-car.state';
-const compareStorageKey = 'at-nova-car.compareA';
+(() => {
+  const calc = globalThis.atNovaCarCalc;
+  const shell = globalThis.calcKitShell;
+  const desc = globalThis.CalculatorDescriptor;
+  if (!calc || !shell || !desc) return;
 
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-const toastText = el('toastText');
-const undoBtn = el('undoBtn');
+  const { STORAGE_KEYS, PRESETS } = calc;
+  const FIELD_IDS = (desc.inputs || []).map(f => f.id);
+  const DEFAULT_STATE = Object.freeze(
+    Object.fromEntries((desc.inputs || []).map(f => [f.id, String(f.default)]))
+  );
 
-let toastTimer = 0;
-let undoHandler = null;
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(langStorageKey)); } catch {}
-
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) {
-  language.add(new Option(text.name, code));
-}
-
-let state = loadInitialState();
-let compareA = loadCompareA();
-let activePreset = detectMatchingPreset(state);
-let activeTab = 'inputs';
-let lastUndoSnapshot = null;
-
-function currentLang() {
-  return choice || detectLanguage(navigator.languages, navigator.language);
-}
-
-function tMap() {
-  return messages[currentLang()];
-}
-
-function formatEur(cents, signed = false) {
-  const code = currentLang() === 'de' ? 'de-AT' : 'en-IE';
-  const abs = Math.abs(cents) / 100;
-  const formatted = new Intl.NumberFormat(code, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  }).format(abs);
-  if (signed) {
-    if (cents > 0) return '+' + formatted + ' €';
-    if (cents < 0) return '−' + formatted + ' €';
-    return formatted + ' €';
+  function createDefaultState() {
+    return { ...DEFAULT_STATE };
   }
-  return (cents < 0 ? '−' : '') + formatted + ' €';
-}
 
-function showToast(message, undoFn = null, durationMs = 2600) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  undoHandler = typeof undoFn === 'function' ? undoFn : null;
-  toastText.textContent = String(message ?? '');
-  if (undoBtn) undoBtn.hidden = !undoHandler;
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(hideToast, undoHandler ? 4200 : durationMs);
-}
-
-function hideToast() {
-  clearTimeout(toastTimer);
-  undoHandler = null;
-  if (undoBtn) undoBtn.hidden = true;
-  if (!toast) return;
-  toast.classList.remove('show');
-  if (typeof toast.hidePopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-  }
-}
-
-if (undoBtn) {
-  undoBtn.onclick = () => {
-    const fn = undoHandler;
-    hideToast();
-    if (fn) fn();
+  const stateSchema = {
+    isValidV2: raw => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+      for (const k of FIELD_IDS) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+        if (typeof raw[k] !== 'string') return false;
+      }
+      return calc.compute(raw).ok === true;
+    },
+    runtimeToV2: rt => Object.fromEntries(FIELD_IDS.map(k => [k, String(rt[k] ?? '')])),
+    v2ToRuntime: v2 => Object.fromEntries(FIELD_IDS.map(k => [k, String(v2[k] ?? '')]))
   };
-}
 
-function loadInitialState() {
-  const fromHash = decodeHashState(location.hash);
-  if (fromHash) return fromHash;
-  try {
-    const raw = localStorage.getItem(stateStorageKey);
-    if (raw) return normalizeState(JSON.parse(raw));
-  } catch {}
-  return defaultState();
-}
+  const storage = shell.createStorageAdapter(STORAGE_KEYS, stateSchema);
+  let currentLang = 'de';
+  let runtime = createDefaultState();
+  let drafts = {};
+  let undoSnapshot = null;
+  let undoTimer = null;
+  let lastResult = null;
 
-function loadCompareA() {
-  try {
-    const raw = localStorage.getItem(compareStorageKey);
-    if (raw) return normalizeState(JSON.parse(raw));
-  } catch {}
-  return null;
-}
-
-function saveState() {
-  try { localStorage.setItem(stateStorageKey, JSON.stringify(state)); } catch {}
-}
-
-function saveCompareA() {
-  try {
-    if (compareA) localStorage.setItem(compareStorageKey, JSON.stringify(compareA));
-    else localStorage.removeItem(compareStorageKey);
-  } catch {}
-}
-
-function detectMatchingPreset(s) {
-  for (const p of Object.values(PRESETS)) {
-    if (
-      s.taxYear === p.taxYear &&
-      s.powertrain === p.powertrain &&
-      s.priceType === p.priceType &&
-      s.priceCents === p.priceCents &&
-      s.co2 === p.co2 &&
-      s.kw === p.kw &&
-      s.weightKg === p.weightKg &&
-      !s.preOct2020 &&
-      !s.novaExempt &&
-      s.usedFactorPct === 100
-    ) return p.id;
-  }
-  return '';
-}
-
-function isDirtyState() {
-  return Boolean(compareA) || detectMatchingPreset(state) !== 'golf';
-}
-
-function syncInputsFromState() {
-  el('priceInput').value = (state.priceCents / 100).toFixed(state.priceCents % 100 === 0 ? 0 : 2);
-  el('co2Input').value = String(state.co2);
-  el('kwInput').value = String(state.kw);
-  el('weightInput').value = String(state.weightKg);
-  el('preOct2020Input').checked = state.preOct2020;
-  el('novaExemptInput').checked = state.novaExempt;
-  el('usedFactorInput').value = String(state.usedFactorPct);
-}
-
-function renderReviewBanner() {
-  const banner = el('lawReviewBanner');
-  if (banner) banner.hidden = !isLawReviewDue();
-}
-
-// Validate the complete amount before parsing, saving or sharing it.
-function validPrice() {
-  const input = document.getElementById('priceInput');
-  const raw = input.value.trim();
-  const valid = /^(?:\d+(?:[.,]\d{1,2})?|\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?)$/.test(raw);
-  if (input.getAttribute('aria-invalid') === String(!valid)) return valid;
-  input.setAttribute('aria-invalid', String(!valid));
-  input.style.outline = valid ? '' : '2px solid currentColor';
-  let hint = document.getElementById('amountFormatHint');
-  if (!hint) {
-    hint = document.createElement('small');
-    hint.id = 'amountFormatHint';
-    hint.setAttribute('role', 'alert');
-    hint.textContent = '⚠ 1234,56';
-    input.parentElement.after(hint);
-    input.setAttribute('aria-errormessage', hint.id);
-  }
-  hint.hidden = valid;
-  for (const node of document.querySelectorAll('#panelResults, #mobileKpiBar')) {
-    if (valid) node.style.removeProperty('display');
-    else node.style.setProperty('display', 'none', 'important');
-  }
-  for (const button of document.querySelectorAll('#share, #copyBtn, #printBtn, #tabResults, #pinCompareBtn')) button.disabled = !valid;
-  return valid;
-}
-
-function render() {
-  if (!validPrice()) return;
-  const t = tMap();
-  const isBev = state.powertrain === 'bev';
-
-  el('year2026Btn').setAttribute('aria-pressed', String(state.taxYear === 2026));
-  el('year2025Btn').setAttribute('aria-pressed', String(state.taxYear === 2025));
-  el('ptIceBtn').setAttribute('aria-pressed', String(!isBev));
-  el('ptBevBtn').setAttribute('aria-pressed', String(isBev));
-  el('priceTypeNetBtn').setAttribute('aria-pressed', String(state.priceType === 'net'));
-  el('priceTypeGrossBtn').setAttribute('aria-pressed', String(state.priceType === 'grossExclNova'));
-
-  el('co2Field').hidden = isBev;
-  el('weightField').hidden = !isBev;
-  el('preOct2020Row').hidden = isBev;
-  el('kwLabel').textContent = isBev ? t.kwLabelBev : t.kwLabelIce;
-
-  for (const btn of document.querySelectorAll('.preset-btn')) {
-    btn.classList.toggle('is-active', btn.dataset.preset === activePreset);
+  function getDict() {
+    const m = typeof messages !== 'undefined' ? messages : {};
+    return m[currentLang] || m.de || {};
   }
 
-  const res = calculateAustriaCarTax(state);
-
-  // KPI cards & mobile bar
-  el('outNova').textContent = formatEur(res.novaCents);
-  el('mOutNova').textContent = formatEur(res.novaCents);
-  el('outMvstMonth').textContent = formatEur(res.monthlyMvstCents);
-  el('mOutMvst').textContent = formatEur(res.monthlyMvstCents);
-  el('outMvstYear').textContent = formatEur(res.annualMvstCents) + ' ' + t.perYearSuffix;
-  el('outOnRoad').textContent = formatEur(res.totalOnRoadCents);
-  el('outFiveYear').textContent = t.fiveYearPrefix + ': ' + formatEur(res.fiveYearTotalTaxCents);
-
-  const badge = el('outNovaBadge');
-  badge.classList.toggle('is-warn', res.hasMalus);
-  if (res.isEvExempt) badge.textContent = t.rateBadgeEv;
-  else if (state.novaExempt) badge.textContent = t.rateBadgeExempt;
-  else if (res.novaRatePct >= 80) badge.textContent = t.rateBadgeCap;
-  else badge.textContent = res.novaRatePct + '%';
-
-  const malusFlag = el('outMalusFlag');
-  malusFlag.hidden = !res.hasMalus;
-  malusFlag.textContent = res.hasMalus ? (t.malusTag + ' (+' + formatEur(res.malusCents) + ')') : '';
-
-  // Detailed breakdown
-  el('bdNet').textContent = formatEur(res.netCents);
-  el('bdVat').textContent = formatEur(res.vatCents);
-  el('bdRateNote').textContent = '(' + res.novaRatePct + '%)';
-  el('bdNovaBase').textContent = formatEur(res.novaBaseCents);
-  el('bdMalusRow').hidden = !res.hasMalus;
-  el('bdMalusNote').textContent = res.hasMalus ? '(+' + res.malusGrams + ' g)' : '';
-  el('bdMalus').textContent = formatEur(res.malusCents);
-  el('bdDeduction').textContent = res.deductionAppliedCents > 0 ? '−' + formatEur(res.deductionAppliedCents) : formatEur(0);
-  el('bdNovaTotal').textContent = formatEur(res.novaCents);
-  el('bdOnRoad').textContent = formatEur(res.totalOnRoadCents);
-
-  // mVSt split
-  el('bdMvstPowerNote').textContent = '(' + res.mvstEffKw + ' kW eff.)';
-  el('bdMvstPower').textContent = formatEur(res.mvstPowerCents);
-  el('bdMvstSecondaryRow').hidden = state.preOct2020 && !isBev;
-  el('bdMvstSecondaryLabel').textContent = isBev ? t.rowMvstWeight : t.rowMvstCo2;
-  el('bdMvstSecondaryNote').textContent = isBev
-    ? '(' + res.mvstEffSecondary + ' kg eff.)'
-    : '(' + res.mvstEffSecondary + ' g eff.)';
-  el('bdMvstSecondary').textContent = formatEur(res.mvstSecondaryCents);
-  el('bdMvstMonth').textContent = formatEur(res.monthlyMvstCents);
-  el('bdMvstYear').textContent = formatEur(res.annualMvstCents);
-
-  // Compare panel
-  const compareCard = el('compareCard');
-  el('pinCompareLabel').textContent = compareA ? t.updateCompareBtn : t.pinCompareBtn;
-  if (compareA) {
-    compareCard.hidden = false;
-    const resA = calculateAustriaCarTax(compareA);
-    const cmp = compareVehicles(resA, res);
-    el('cmpNovaA').textContent = formatEur(resA.novaCents);
-    el('cmpNovaB').textContent = formatEur(res.novaCents);
-    setDeltaCell(el('cmpNovaD'), cmp.novaDeltaCents);
-
-    el('cmpMvstA').textContent = formatEur(resA.monthlyMvstCents);
-    el('cmpMvstB').textContent = formatEur(res.monthlyMvstCents);
-    setDeltaCell(el('cmpMvstD'), cmp.monthlyDeltaCents);
-
-    el('cmpFiveA').textContent = formatEur(resA.fiveYearTotalTaxCents);
-    el('cmpFiveB').textContent = formatEur(res.fiveYearTotalTaxCents);
-    setDeltaCell(el('cmpFiveD'), cmp.fiveYearDeltaCents);
-  } else {
-    compareCard.hidden = true;
+  function formatEurCents(cents) {
+    const n = Number(cents);
+    if (!Number.isFinite(n)) return '—';
+    const neg = n < 0;
+    const abs = Math.round(Math.abs(n));
+    const whole = Math.floor(abs / 100);
+    const rem = String(abs % 100).padStart(2, '0');
+    const sep = currentLang === 'de' ? '.' : ',';
+    const dec = currentLang === 'de' ? ',' : '.';
+    const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+    return (neg ? '-€ ' : '€ ') + grouped + dec + rem;
   }
 
-  const ts = el('printTimestamp');
-  if (ts) ts.textContent = new Date().toISOString().slice(0, 10) + ' · ' + RELEASE;
-}
-
-function setDeltaCell(cell, deltaCents) {
-  cell.textContent = formatEur(deltaCents, true);
-  cell.classList.remove('delta-pos', 'delta-neg');
-  if (deltaCents > 0) cell.classList.add('delta-pos');
-  else if (deltaCents < 0) cell.classList.add('delta-neg');
-}
-
-function translate() {
-  const code = currentLang();
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language', 'help', 'close']) {
-    const node = el(id);
-    if (node) node.setAttribute('aria-label', t[id]);
+  function formatPct(pct) {
+    const n = Number(pct);
+    if (!Number.isFinite(n)) return '—';
+    return currentLang === 'de' ? `${n} %` : `${n}%`;
   }
-  for (const node of document.querySelectorAll('[data-text]')) {
-    const key = node.dataset.text;
-    if (Object.hasOwn(t, key)) node.textContent = t[key];
+
+  function setLang(lang, persist = true) {
+    currentLang = (lang === 'en' || lang === 'zh-TW') ? lang : 'de';
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = 'ltr';
+    const sel = document.getElementById('langSelect');
+    if (sel) sel.value = currentLang;
+    if (persist) storage.safeSet(STORAGE_KEYS.lang, currentLang);
+    const d = getDict();
+    if (d.title) document.title = d.title;
+    document.querySelectorAll('[data-text]').forEach(el => {
+      const k = el.dataset.text;
+      if (k && d[k]) el.textContent = d[k];
+    });
+    document.querySelectorAll('[data-title]').forEach(el => {
+      const k = el.dataset.title;
+      if (k && d[k]) el.title = d[k];
+    });
+    render();
   }
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'at-nova-car', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+
+  function armUndo(prevRuntime, prevDrafts) {
+    undoSnapshot = { runtime: { ...prevRuntime }, drafts: { ...prevDrafts } };
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { undoSnapshot = null; renderAlerts(); }, 8000);
   }
-  renderReviewBanner();
-  render();
-}
 
-function updateState(patch, clearPreset = true) {
-  state = normalizeState({ ...state, ...patch });
-  activePreset = clearPreset ? detectMatchingPreset(state) : activePreset;
-  saveState();
-  render();
-}
+  function syncInputsToDom() {
+    const st = storage.getState();
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const val = Object.prototype.hasOwnProperty.call(drafts, id) ? drafts[id] : runtime[id];
+      if (el.value !== String(val)) el.value = String(val);
+      el.setAttribute('aria-invalid', Object.prototype.hasOwnProperty.call(drafts, id) ? 'true' : 'false');
+    });
 
-function applyPreset(key) {
-  const preset = PRESETS[key];
-  if (!preset) return;
-  state = normalizeState(preset);
-  activePreset = key;
-  syncInputsFromState();
-  saveState();
-  render();
-}
+    const toggle = document.getElementById('saveToggle');
+    if (toggle) toggle.checked = st.storageOptIn;
+    const hasSavedControls = st.storageOptIn || st.storageCorruptError || st.conflictPending || st.clearFailedError;
+    const clearBtn = document.getElementById('clearSavedBtn');
+    const confirmBtn = document.getElementById('confirmClearBtn');
+    const cancelBtn = document.getElementById('cancelClearBtn');
+    if (clearBtn) clearBtn.hidden = !hasSavedControls || st.pendingClearConfirm;
+    if (confirmBtn) confirmBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+    if (cancelBtn) cancelBtn.hidden = !hasSavedControls || !st.pendingClearConfirm;
+  }
 
-function buildSummaryText() {
-  const t = tMap();
-  const res = calculateAustriaCarTax(state);
-  const ptName = state.powertrain === 'bev' ? t.ptBev : t.ptIce;
-  const specLine = state.powertrain === 'bev'
-    ? `${state.kw} kW P.2 · ${state.weightKg} kg`
-    : `${state.kw} kW · ${state.co2} g/km CO₂`;
-  return [
-    `${t.appTitle} (${state.taxYear}) — ${ptName} (${specLine})`,
-    `${t.rowNet}: ${formatEur(res.netCents)} | ${t.heroNovaLabel}: ${formatEur(res.novaCents)} (${res.novaRatePct}%)`,
-    `${t.heroMvstLabel}: ${formatEur(res.monthlyMvstCents)} (${formatEur(res.annualMvstCents)} ${t.perYearSuffix})`,
-    `${t.heroOnRoadLabel}: ${formatEur(res.totalOnRoadCents)}`
-  ].join('\n');
-}
+  function renderAlerts() {
+    const host = document.getElementById('alertHost');
+    if (!host) return;
+    host.textContent = '';
+    const d = getDict();
+    const st = storage.getState();
 
-async function copyOrShare(isShare) {
-  const t = tMap();
-  const summary = buildSummaryText();
-  const hash = encodeHashState(state);
-  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-  const url = base ? base + hash : '';
-  const fullText = url ? `${summary}\n${url}` : summary;
+    if (undoSnapshot) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.undoNotice;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-sm';
+      btn.textContent = d.undoBtn;
+      btn.onclick = () => {
+        if (!undoSnapshot) return;
+        runtime = { ...undoSnapshot.runtime };
+        drafts = { ...undoSnapshot.drafts };
+        undoSnapshot = null;
+        clearTimeout(undoTimer);
+        if (storage.getState().storageOptIn && Object.keys(drafts).length === 0) {
+          storage.writeStateV2(runtime, false);
+        }
+        render();
+      };
+      box.append(p, btn);
+      host.appendChild(box);
+    }
 
-  if (isShare && typeof navigator.share === 'function') {
-    try {
-      await navigator.share(url ? { title: document.title, text: summary, url } : { title: document.title, text: summary });
-      return;
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
+    if (st.clearFailedError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.clearFailedNotice;
+      const retryBtn = document.createElement('button');
+      retryBtn.type = 'button';
+      retryBtn.className = 'btn-sm btn-danger';
+      retryBtn.textContent = d.retryClear;
+      retryBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+      box.append(p, retryBtn);
+      host.appendChild(box);
+    }
+
+    if (st.storageCorruptError) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-danger';
+      const p = document.createElement('span');
+      p.textContent = d.corruptNotice;
+      if (!st.pendingRecoverConfirm) {
+        const startBtn = document.createElement('button');
+        startBtn.type = 'button';
+        startBtn.className = 'btn-sm';
+        startBtn.textContent = d.recoverDefaults;
+        startBtn.onclick = () => { storage.setPendingRecoverConfirm(true); renderAlerts(); };
+        box.append(p, startBtn);
+      } else {
+        const clearOnlyBtn = document.createElement('button');
+        clearOnlyBtn.type = 'button';
+        clearOnlyBtn.className = 'btn-sm btn-danger';
+        clearOnlyBtn.textContent = d.clearCorruptOnly;
+        clearOnlyBtn.onclick = () => { storage.clearAllAppStorage(); render(); };
+        const clearResetBtn = document.createElement('button');
+        clearResetBtn.type = 'button';
+        clearResetBtn.className = 'btn-sm btn-danger';
+        clearResetBtn.textContent = d.resetInputsToo;
+        clearResetBtn.onclick = () => {
+          armUndo(runtime, drafts);
+          if (storage.clearAllAppStorage()) {
+            runtime = createDefaultState();
+            drafts = {};
+          }
+          render();
+        };
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'btn-sm';
+        cancelBtn.textContent = d.cancelBtn;
+        cancelBtn.onclick = () => { storage.setPendingRecoverConfirm(false); renderAlerts(); };
+        box.append(p, clearOnlyBtn, clearResetBtn, cancelBtn);
+      }
+      host.appendChild(box);
+    }
+
+    if (st.conflictPending) {
+      const box = document.createElement('div');
+      box.className = 'alert alert-warn';
+      const p = document.createElement('span');
+      p.textContent = d.conflictNotice;
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className = 'btn-sm';
+      reloadBtn.textContent = d.reloadLatest;
+      reloadBtn.onclick = () => {
+        const loaded = storage.reloadLatestFromStorage();
+        if (loaded.ok) { runtime = loaded.runtime; drafts = {}; }
+        render();
+      };
+      const overwriteBtn = document.createElement('button');
+      overwriteBtn.type = 'button';
+      overwriteBtn.className = 'btn-sm';
+      overwriteBtn.textContent = d.overwriteSaved;
+      overwriteBtn.onclick = () => {
+        storage.clearConflict();
+        storage.writeStateV2(runtime, true, true);
+        render();
+      };
+      box.append(p, reloadBtn, overwriteBtn);
+      host.appendChild(box);
     }
   }
-  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    try {
-      await navigator.clipboard.writeText(isShare ? fullText : summary);
-      showToast(isShare ? t.shareCopied : t.summaryCopied);
+
+  function render() {
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    if (mBox) mBox.hidden = true;
+    if (mArea) mArea.value = '';
+
+    syncInputsToDom();
+    renderAlerts();
+
+    const d = getDict();
+    const res = calc.evaluateRuntimeWithDrafts(runtime, drafts);
+    lastResult = res;
+
+    const statusEl = document.getElementById('statusBanner');
+    const actionBtns = ['copyBtn', 'csvBtn', 'printBtn'].map(id => document.getElementById(id));
+    const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    const OUTPUT_IDS = [
+      'msNovaVal', 'msRateVal', 'msOnRoadVal',
+      'kpiNovaVal', 'kpiRateVal', 'kpiMalusVal', 'kpiOnRoadVal',
+      'rowNetVal', 'rowRateVal', 'rowGrossNovaVal', 'rowDeductionVal',
+      'rowMalusVal', 'rowTotalNovaVal', 'rowVatVal', 'rowOnRoadVal', 'rowStatusVal'
+    ];
+
+    if (!res.ok) {
+      if (res.errorField) {
+        const badEl = document.getElementById(res.errorField);
+        if (badEl) badEl.setAttribute('aria-invalid', 'true');
+      }
+      if (statusEl) {
+        statusEl.className = 'status-banner status-danger';
+        statusEl.textContent = d.errInvalidInput + (res.errorField ? ' (' + res.errorField + ')' : '');
+      }
+      OUTPUT_IDS.forEach(id => setText(id, '—'));
+      actionBtns.forEach(b => { if (b) b.disabled = true; });
       return;
-    } catch {}
+    }
+    actionBtns.forEach(b => { if (b) b.disabled = false; });
+
+    const netCents = Math.round(Number(runtime.netPriceEur) * 100);
+    setText('msNovaVal', formatEurCents(res.totalNovaEur));
+    setText('msRateVal', formatPct(res.novaRatePct));
+    setText('msOnRoadVal', formatEurCents(res.totalOnRoadEur));
+
+    setText('kpiNovaVal', formatEurCents(res.totalNovaEur));
+    setText('kpiRateVal', formatPct(res.novaRatePct));
+    setText('kpiMalusVal', formatEurCents(res.malusEur));
+    setText('kpiOnRoadVal', formatEurCents(res.totalOnRoadEur));
+
+    let statusText = d.valStandard;
+    let bannerCls = 'status-ok';
+    let bannerMsg = d.stStandard;
+    if (res.isBevExempt) {
+      statusText = d.valBevExempt;
+      bannerCls = 'status-ok';
+      bannerMsg = d.stBev;
+    } else if (res.novaRatePct >= 80) {
+      statusText = d.valCapped80;
+      bannerCls = 'status-danger';
+      bannerMsg = d.stCapped;
+    } else if (res.hasMalus) {
+      statusText = d.valWithMalus;
+      bannerCls = 'status-warn';
+      bannerMsg = d.stMalus;
+    } else if (res.novaRatePct === 0) {
+      statusText = d.valZeroRate;
+      bannerCls = 'status-info';
+      bannerMsg = d.stZeroRate;
+    } else if (res.totalNovaEur === 0) {
+      statusText = d.valZeroFloored;
+      bannerCls = 'status-info';
+      bannerMsg = d.stFloored;
+    }
+
+    setText('rowNetVal', formatEurCents(netCents));
+    setText('rowRateVal', formatPct(res.novaRatePct));
+    setText('rowGrossNovaVal', formatEurCents(res.grossNovaEur));
+    setText('rowDeductionVal', res.fixedDeductionEur > 0 ? '-' + formatEurCents(res.fixedDeductionEur) : formatEurCents(0));
+    setText('rowMalusVal', res.malusExcessGPerKm > 0 ? `${formatEurCents(res.malusEur)} (+${res.malusExcessGPerKm} g/km)` : formatEurCents(0));
+    setText('rowTotalNovaVal', formatEurCents(res.totalNovaEur));
+    setText('rowVatVal', formatEurCents(res.vatEur));
+    setText('rowOnRoadVal', formatEurCents(res.totalOnRoadEur));
+    setText('rowStatusVal', statusText);
+
+    if (statusEl) {
+      statusEl.className = 'status-banner ' + bannerCls;
+      statusEl.textContent = bannerMsg;
+    }
   }
-  try {
-    const area = document.createElement('textarea');
-    area.value = isShare ? fullText : summary;
-    area.setAttribute('readonly', '');
-    area.style.position = 'fixed';
-    area.style.opacity = '0';
-    document.body.append(area);
-    area.select();
-    const ok = document.execCommand('copy');
-    area.remove();
-    showToast(ok ? (isShare ? t.shareCopied : t.summaryCopied) : t.shareFailed);
-  } catch {
-    showToast(t.shareFailed);
+
+  function showToast(text) {
+    const el = document.getElementById('toastStatus');
+    if (!el) return;
+    el.textContent = text;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { el.textContent = ''; }, 3000);
   }
-}
 
-function setMobileTab(tab) {
-  activeTab = tab === 'results' ? 'results' : 'inputs';
-  el('tabInputs').setAttribute('aria-selected', String(activeTab === 'inputs'));
-  el('tabResults').setAttribute('aria-selected', String(activeTab === 'results'));
-  el('panelInputs').classList.toggle('is-active', activeTab === 'inputs');
-  el('panelResults').classList.toggle('is-active', activeTab === 'results');
-  const mkpi = el('mobileKpiBar');
-  if (mkpi) mkpi.hidden = (activeTab === 'results');
-}
-
-el('tabInputs').onclick = () => setMobileTab('inputs');
-el('tabResults').onclick = () => setMobileTab('results');
-
-for (const btn of document.querySelectorAll('.preset-btn')) {
-  btn.onclick = () => applyPreset(btn.dataset.preset);
-}
-
-el('resetBtn').onclick = () => {
-  lastUndoSnapshot = { ...state };
-  applyPreset('golf');
-  showToast(tMap().resetDone, () => {
-    if (!lastUndoSnapshot) return;
-    state = normalizeState(lastUndoSnapshot);
-    activePreset = detectMatchingPreset(state);
-    syncInputsFromState();
-    saveState();
+  function onFieldInput(id, raw) {
+    const trimmed = String(raw).trim();
+    const candidate = { ...runtime, ...drafts, [id]: trimmed };
+    const check = calc.compute(candidate);
+    if (check.ok) {
+      drafts = {};
+      runtime = candidate;
+      storage.setDirty(true);
+      if (storage.getState().storageOptIn) {
+        storage.writeStateV2(runtime, false);
+      }
+    } else {
+      drafts = { ...drafts, [id]: raw };
+    }
     render();
-    showToast(tMap().undone);
-  });
-};
-
-el('year2026Btn').onclick = () => updateState({ taxYear: 2026 });
-el('year2025Btn').onclick = () => updateState({ taxYear: 2025 });
-el('ptIceBtn').onclick = () => {
-  const nextCo2 = state.co2 === 0 ? PRESETS.golf.co2 : state.co2;
-  updateState({ powertrain: 'ice', co2: nextCo2 });
-  el('co2Input').value = String(state.co2);
-};
-el('ptBevBtn').onclick = () => {
-  updateState({ powertrain: 'bev', co2: 0 });
-};
-el('priceTypeNetBtn').onclick = () => updateState({ priceType: 'net' });
-el('priceTypeGrossBtn').onclick = () => updateState({ priceType: 'grossExclNova' });
-
-el('priceInput').oninput = () => {
-  if (!validPrice()) return;
-  const cents = parseEuroToCents(el('priceInput').value, state.priceCents);
-  updateState({ priceCents: cents });
-};
-el('co2Input').oninput = () => {
-  const val = Number(el('co2Input').value.replace(/[^0-9]/g, '') || 0);
-  updateState({ co2: val });
-};
-el('kwInput').oninput = () => {
-  const val = Number(el('kwInput').value.replace(/[^0-9]/g, '') || 1);
-  updateState({ kw: val });
-};
-el('weightInput').oninput = () => {
-  const val = Number(el('weightInput').value.replace(/[^0-9]/g, '') || 500);
-  updateState({ weightKg: val });
-};
-el('preOct2020Input').onchange = () => updateState({ preOct2020: el('preOct2020Input').checked });
-el('novaExemptInput').onchange = () => updateState({ novaExempt: el('novaExemptInput').checked });
-el('usedFactorInput').oninput = () => {
-  const val = Number(el('usedFactorInput').value.replace(/[^0-9]/g, '') || 100);
-  updateState({ usedFactorPct: val });
-};
-for (const id of ['priceInput', 'co2Input', 'kwInput', 'weightInput', 'usedFactorInput']) {
-  el(id).onblur = () => { if (validPrice()) syncInputsFromState(); };
-}
-
-el('pinCompareBtn').onclick = () => {
-  compareA = { ...state };
-  saveCompareA();
-  render();
-  showToast(tMap().comparePinned);
-};
-
-el('clearCompareBtn').onclick = () => {
-  compareA = null;
-  saveCompareA();
-  render();
-};
-
-el('share').onclick = () => copyOrShare(true);
-el('copyBtn').onclick = () => copyOrShare(false);
-el('printBtn').onclick = () => {
-  if (typeof window.print === 'function') window.print();
-};
-
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(langStorageKey, choice);
-    else localStorage.removeItem(langStorageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null, '', url);
   }
-  translate();
-};
 
-window.addEventListener('languagechange', () => { if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
+  function buildSummaryText() {
+    if (!lastResult || !lastResult.ok) return '';
+    const r = lastResult;
+    const d = getDict();
+    return [
+      d.title,
+      `${d.lblNetPrice}: € ${runtime.netPriceEur} | ${d.lblCo2}: ${runtime.co2WltpGPerKm} g/km`,
+      `${d.kpiNova}: ${formatEurCents(r.totalNovaEur)} (${formatPct(r.novaRatePct)}) | ${d.kpiMalus}: ${formatEurCents(r.malusEur)} | ${d.kpiOnRoad}: ${formatEurCents(r.totalOnRoadEur)}`
+    ].join('\n');
+  }
 
-syncInputsFromState();
-translate();
+  function exportCsv() {
+    if (!lastResult || !lastResult.ok) return;
+    const r = lastResult;
+    const d = getDict();
+    const colItem = currentLang === 'zh-TW' ? '項目' : (currentLang === 'de' ? 'Position' : 'Metric');
+    const colVal = currentLang === 'zh-TW' ? '數值' : (currentLang === 'de' ? 'Wert' : 'Value');
+    const rows = [
+      [colItem, colVal],
+      ['Rule Set', calc.LAW_META.ruleSetId],
+      [d.lblNetPrice, runtime.netPriceEur],
+      [d.lblCo2, runtime.co2WltpGPerKm],
+      [d.rowRate, formatPct(r.novaRatePct)],
+      [d.rowGrossNova, formatEurCents(r.grossNovaEur)],
+      [d.rowDeduction, formatEurCents(r.fixedDeductionEur)],
+      [d.rowMalus, formatEurCents(r.malusEur)],
+      [d.rowTotalNova, formatEurCents(r.totalNovaEur)],
+      [d.rowVat, formatEurCents(r.vatEur)],
+      [d.rowOnRoad, formatEurCents(r.totalOnRoadEur)]
+    ];
+    shell.exportCsvFile('at-nova-car-2026.csv', rows);
+    showToast(d.csvDone);
+  }
+
+  function boot() {
+    const relEl = document.getElementById('activeVersion');
+    if (relEl && typeof RELEASE === 'string') relEl.textContent = RELEASE;
+
+    const savedLang = storage.safeGet(STORAGE_KEYS.lang);
+    const initialLang = (savedLang.ok && (savedLang.value === 'de' || savedLang.value === 'en' || savedLang.value === 'zh-TW'))
+      ? savedLang.value
+      : 'de';
+
+    const booted = storage.bootFromStorage();
+    if (booted.restored && booted.runtime) runtime = booted.runtime;
+
+    FIELD_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', e => onFieldInput(id, e.target.value));
+        el.addEventListener('change', e => onFieldInput(id, e.target.value));
+      }
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (!PRESETS[key]) return;
+        armUndo(runtime, drafts);
+        runtime = { ...createDefaultState(), ...PRESETS[key] };
+        drafts = {};
+        if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+        render();
+      });
+    });
+
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      armUndo(runtime, drafts);
+      runtime = createDefaultState();
+      drafts = {};
+      if (storage.getState().storageOptIn) storage.writeStateV2(runtime, false);
+      render();
+    });
+
+    document.getElementById('langSelect')?.addEventListener('change', e => setLang(e.target.value, true));
+
+    document.getElementById('saveToggle')?.addEventListener('change', e => {
+      if (e.target.checked) {
+        if (storage.getState().storageCorruptError) { e.target.checked = false; render(); return; }
+        storage.setPendingClearConfirm(false);
+        storage.writeStateV2(runtime, true);
+      } else {
+        e.target.checked = true;
+        storage.setPendingClearConfirm(true);
+      }
+      render();
+    });
+
+    document.getElementById('clearSavedBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(true);
+      render();
+    });
+    document.getElementById('confirmClearBtn')?.addEventListener('click', () => {
+      storage.clearAllAppStorage();
+      render();
+    });
+    document.getElementById('cancelClearBtn')?.addEventListener('click', () => {
+      storage.setPendingClearConfirm(false);
+      render();
+    });
+
+    const mBox = document.getElementById('manualCopyBox');
+    const mArea = document.getElementById('manualCopyArea');
+    document.getElementById('closeManualCopyBtn')?.addEventListener('click', () => {
+      if (mBox) mBox.hidden = true;
+      if (mArea) mArea.value = '';
+    });
+
+    document.getElementById('copyBtn')?.addEventListener('click', async () => {
+      const text = buildSummaryText();
+      if (!text) return;
+      const ok = await shell.copyTextWithFallback(text, mBox, mArea);
+      showToast(ok ? getDict().copied : getDict().copyFailed);
+    });
+
+    document.getElementById('csvBtn')?.addEventListener('click', exportCsv);
+
+    document.getElementById('shareBtn')?.addEventListener('click', async () => {
+      const url = shell.getCleanShareUrl('at-nova-car', location);
+      const ok = await shell.copyTextWithFallback(url, mBox, mArea);
+      showToast(ok ? getDict().shared : getDict().copyFailed);
+    });
+
+    document.getElementById('printBtn')?.addEventListener('click', () => window.print());
+
+    const dialog = document.getElementById('aboutDialog');
+    document.getElementById('aboutBtn')?.addEventListener('click', () => dialog?.showModal?.());
+    document.getElementById('closeAboutBtn')?.addEventListener('click', () => dialog?.close?.());
+
+    window.addEventListener('storage', e => {
+      if (storage.handleCrossTabStorageEvent(e)) render();
+    });
+
+    globalThis.webAppCanReload = () => {
+      const st = storage.getState();
+      return !st.dirtyUnsaved && !st.conflictPending && Object.keys(drafts).length === 0;
+    };
+    setLang(initialLang, false);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

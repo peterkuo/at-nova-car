@@ -1,0 +1,54 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "AT-NOVA-PRICE: Strict positive EUR net vehicle price parser (0.01..1000000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "netPriceEurField": {
+      "kind": "field",
+      "basis": "Net vehicle purchase price in EUR (0.01..1000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "co2WltpGPerKmField": {
+      "kind": "field",
+      "basis": "Combined WLTP CO2 emissions in g/km (integer 0..600)",
+      "regional": true
+    },
+    "co2RateThreshold96To97": {
+      "kind": "boundary",
+      "basis": "2026 BMF formula round((CO2-94)/5): 95->0.2(0%), 96->0.4(0%), 97->0.6(1%)",
+      "regional": true
+    },
+    "malusThreshold155": {
+      "kind": "boundary",
+      "basis": "2026 NoVA CO2 malus: €80/g strictly above 155 g/km (155->€0, 156->€80)",
+      "regional": true
+    },
+    "rateCap80At492": {
+      "kind": "boundary",
+      "basis": "2026 NoVA max rate 80%: (491-94)/5=79.4->79%, (492-94)/5=79.6->80%, 500->capped 80%",
+      "regional": true
+    }
+  }
+}

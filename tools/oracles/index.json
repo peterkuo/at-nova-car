@@ -1,0 +1,1018 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "at-nova-car",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "30,000.00",
+        null
+      ],
+      "min": "1",
+      "max": "100000000",
+      "extra": [
+        [
+          "0.01",
+          1
+        ],
+        [
+          "30000",
+          3000000
+        ],
+        [
+          "30000.00",
+          3000000
+        ],
+        [
+          "33333.33",
+          3333333
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "30000.123",
+          null
+        ]
+      ],
+      "basis": "AT-NOVA-PRICE: Strict positive EUR net vehicle price parser (0.01..1000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "netPriceEurField": {
+        "field": "netPriceEur",
+        "outputId": "totalNovaEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "50000.00",
+          265000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-100.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "30,000.00",
+            null
+          ],
+          [
+            "30000.123",
+            null
+          ]
+        ],
+        "basis": "Net vehicle purchase price in EUR (0.01..1000000.00, ungrouped, <=2dp)"
+      },
+      "co2WltpGPerKmField": {
+        "field": "co2WltpGPerKm",
+        "outputId": "novaRatePct",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "180",
+          17
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "601",
+            null
+          ],
+          [
+            "124.5",
+            null
+          ]
+        ],
+        "basis": "Combined WLTP CO2 emissions in g/km (integer 0..600)"
+      }
+    },
+    "boundaries": {
+      "co2RateThreshold96To97": {
+        "field": "co2WltpGPerKm",
+        "outputId": "novaRatePct",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "95",
+          0
+        ],
+        "at": [
+          "96",
+          0
+        ],
+        "after": [
+          "97",
+          1
+        ],
+        "basis": "2026 BMF formula round((CO2-94)/5): 95->0.2(0%), 96->0.4(0%), 97->0.6(1%)"
+      },
+      "malusThreshold155": {
+        "field": "co2WltpGPerKm",
+        "outputId": "malusEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "154",
+          0
+        ],
+        "at": [
+          "155",
+          0
+        ],
+        "after": [
+          "156",
+          8000
+        ],
+        "basis": "2026 NoVA CO2 malus: €80/g strictly above 155 g/km (155->€0, 156->€80)"
+      },
+      "rateCap80At492": {
+        "field": "co2WltpGPerKm",
+        "outputId": "novaRatePct",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "491",
+          79
+        ],
+        "at": [
+          "492",
+          80
+        ],
+        "after": [
+          "500",
+          80
+        ],
+        "basis": "2026 NoVA max rate 80%: (491-94)/5=79.4->79%, (492-94)/5=79.6->80%, 500->capped 80%"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "30000.00",
+        "co2WltpGPerKm": "124"
+      },
+      "expected": {
+        "novaRatePct": 6,
+        "grossNovaEur": 180000,
+        "fixedDeductionEur": 35000,
+        "malusExcessGPerKm": 0,
+        "malusEur": 0,
+        "totalNovaEur": 145000,
+        "vatEur": 600000,
+        "totalOnRoadEur": 3745000,
+        "isBevExempt": false,
+        "hasMalus": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Default & LAW-SPEC Case 2: €30,000 net, 124 g/km -> 6% = €1,800 - €350 = €1,450 NoVA — (124-94)/5=6%; 30000*6%=1800; 1800-350=1450; 20% VAT=6000; onRoad=37450"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "40000.00",
+        "co2WltpGPerKm": "0"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "grossNovaEur": 0,
+        "fixedDeductionEur": 0,
+        "malusExcessGPerKm": 0,
+        "malusEur": 0,
+        "totalNovaEur": 0,
+        "vatEur": 800000,
+        "totalOnRoadEur": 4800000,
+        "isBevExempt": true,
+        "hasMalus": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: BEV 0 g/km, €40,000 net -> 0% exempt €0 NoVA — BEV 0 g/km exempt -> €0 NoVA; 20% VAT=8000; onRoad=48000"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "40000.00",
+        "co2WltpGPerKm": "155"
+      },
+      "expected": {
+        "novaRatePct": 12,
+        "grossNovaEur": 480000,
+        "fixedDeductionEur": 35000,
+        "malusExcessGPerKm": 0,
+        "malusEur": 0,
+        "totalNovaEur": 445000,
+        "vatEur": 800000,
+        "totalOnRoadEur": 5245000,
+        "isBevExempt": false,
+        "hasMalus": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: 155 g/km exact malus boundary, €40,000 net -> 12%, €4,450 NoVA, €0 malus — (155-94)/5=12.2->12%; 40000*12%=4800; 4800-350=4450; malus=0; onRoad=52450"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "50000.00",
+        "co2WltpGPerKm": "180"
+      },
+      "expected": {
+        "novaRatePct": 17,
+        "grossNovaEur": 850000,
+        "fixedDeductionEur": 35000,
+        "malusExcessGPerKm": 25,
+        "malusEur": 200000,
+        "totalNovaEur": 1015000,
+        "vatEur": 1000000,
+        "totalOnRoadEur": 7015000,
+        "isBevExempt": false,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: 180 g/km with malus, €50,000 net -> 17%, €2,000 malus, €10,150 NoVA — (180-94)/5=17.2->17%; 50000*17%=8500; -350 + 25*80(2000) = 10150; onRoad=70150"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "10000.00",
+        "co2WltpGPerKm": "104"
+      },
+      "expected": {
+        "novaRatePct": 2,
+        "grossNovaEur": 20000,
+        "fixedDeductionEur": 35000,
+        "malusExcessGPerKm": 0,
+        "malusEur": 0,
+        "totalNovaEur": 0,
+        "vatEur": 200000,
+        "totalOnRoadEur": 1200000,
+        "isBevExempt": false,
+        "hasMalus": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: 104 g/km, €10,000 net -> 2% = €200 - €350 floored at €0 — (104-94)/5=2%; 10000*2%=200; max(0, 200-350)=0; onRoad=12000"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "25000.00",
+        "co2WltpGPerKm": "0"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "totalNovaEur": 0,
+        "vatEur": 500000,
+        "totalOnRoadEur": 3000000,
+        "isBevExempt": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "BEV compact €25,000 net, 0 g/km -> €0 NoVA, €30,000 on-road — BEV exempt: 25000 + 20% VAT (5000) = 30000"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "120000.00",
+        "co2WltpGPerKm": "0"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "totalNovaEur": 0,
+        "vatEur": 2400000,
+        "totalOnRoadEur": 14400000,
+        "isBevExempt": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "BEV luxury €120,000 net, 0 g/km -> €0 NoVA, €144,000 on-road — BEV exempt regardless of price: 120000 + 24000 = 144000"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "45000.00",
+        "co2WltpGPerKm": "1"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "grossNovaEur": 0,
+        "fixedDeductionEur": 35000,
+        "totalNovaEur": 0,
+        "vatEur": 900000,
+        "totalOnRoadEur": 5400000,
+        "isBevExempt": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Ultra-low PHEV 1 g/km (non-BEV), €45,000 net -> 0% rate, €0 NoVA — 1 g/km < 94 -> 0% rate, not BEV exempt flag"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "45000.00",
+        "co2WltpGPerKm": "50"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "grossNovaEur": 0,
+        "totalNovaEur": 0,
+        "vatEur": 900000,
+        "totalOnRoadEur": 5400000,
+        "isBevExempt": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "PHEV 50 g/km, €45,000 net -> 0% rate, €0 NoVA — 50 g/km < 94 -> 0% rate"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "30000.00",
+        "co2WltpGPerKm": "94"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "grossNovaEur": 0,
+        "totalNovaEur": 0,
+        "vatEur": 600000,
+        "totalOnRoadEur": 3600000,
+        "isBevExempt": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Exact 2026 CO2 deduction 94 g/km, €30,000 net -> 0% rate, €0 NoVA — (94-94)/5=0% -> €0 NoVA"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "30000.00",
+        "co2WltpGPerKm": "95"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "grossNovaEur": 0,
+        "totalNovaEur": 0
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "95 g/km -> (95-94)/5=0.2 rounds to 0%, €0 NoVA — 0.2 rounds down to 0%"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "30000.00",
+        "co2WltpGPerKm": "96"
+      },
+      "expected": {
+        "novaRatePct": 0,
+        "grossNovaEur": 0,
+        "totalNovaEur": 0
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "96 g/km -> (96-94)/5=0.4 rounds to 0%, €0 NoVA — 0.4 rounds down to 0%"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "30000.00",
+        "co2WltpGPerKm": "97"
+      },
+      "expected": {
+        "novaRatePct": 1,
+        "grossNovaEur": 30000,
+        "totalNovaEur": 0,
+        "totalOnRoadEur": 3600000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "97 g/km -> (97-94)/5=0.6 rounds to 1%; €30,000 -> €300 - €350 floored at €0 — 0.6 rounds up to 1%; 300-350 floored at 0"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "50000.00",
+        "co2WltpGPerKm": "97"
+      },
+      "expected": {
+        "novaRatePct": 1,
+        "grossNovaEur": 50000,
+        "totalNovaEur": 15000,
+        "vatEur": 1000000,
+        "totalOnRoadEur": 6015000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "97 g/km -> 1%; €50,000 -> €500 - €350 = €150 NoVA — 50000*1%=500; 500-350=150"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "35000.00",
+        "co2WltpGPerKm": "99"
+      },
+      "expected": {
+        "novaRatePct": 1,
+        "grossNovaEur": 35000,
+        "fixedDeductionEur": 35000,
+        "totalNovaEur": 0
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "99 g/km -> 1%; €35,000 exact deduction break-even (€350 - €350 = €0) — (99-94)/5=1%; 35000*1%=350; 350-350=0"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "35001.00",
+        "co2WltpGPerKm": "99"
+      },
+      "expected": {
+        "novaRatePct": 1,
+        "grossNovaEur": 35001,
+        "totalNovaEur": 1,
+        "vatEur": 700020,
+        "totalOnRoadEur": 4200121
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "99 g/km -> 1%; €35,001 -> €350.01 - €350.00 = €0.01 NoVA — 35001*1%=350.01; 350.01-350=0.01"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "40000.00",
+        "co2WltpGPerKm": "101"
+      },
+      "expected": {
+        "novaRatePct": 1,
+        "grossNovaEur": 40000,
+        "totalNovaEur": 5000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "101 g/km -> 7/5=1.4 rounds to 1%; €40,000 -> €400 - €350 = €50 — (101-94)/5=1.4->1%; 400-350=50"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "40000.00",
+        "co2WltpGPerKm": "102"
+      },
+      "expected": {
+        "novaRatePct": 2,
+        "grossNovaEur": 80000,
+        "totalNovaEur": 45000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "102 g/km -> 8/5=1.6 rounds to 2%; €40,000 -> €800 - €350 = €450 — (102-94)/5=1.6->2%; 800-350=450"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "32000.00",
+        "co2WltpGPerKm": "118"
+      },
+      "expected": {
+        "novaRatePct": 5,
+        "grossNovaEur": 160000,
+        "totalNovaEur": 125000,
+        "vatEur": 640000,
+        "totalOnRoadEur": 3965000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Diesel estate 118 g/km, €32,000 net -> 5% = €1,600 - €350 = €1,250 — (118-94)/5=4.8->5%; 32000*5%=1600; 1600-350=1250"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "28000.00",
+        "co2WltpGPerKm": "122"
+      },
+      "expected": {
+        "novaRatePct": 6,
+        "grossNovaEur": 168000,
+        "totalNovaEur": 133000,
+        "vatEur": 560000,
+        "totalOnRoadEur": 3493000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Compact petrol 122 g/km, €28,000 net -> 6% = €1,680 - €350 = €1,330 — (122-94)/5=5.6->6%; 28000*6%=1680; 1680-350=1330"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "35000.00",
+        "co2WltpGPerKm": "140"
+      },
+      "expected": {
+        "novaRatePct": 9,
+        "grossNovaEur": 315000,
+        "totalNovaEur": 280000,
+        "vatEur": 700000,
+        "totalOnRoadEur": 4480000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Mid-size 140 g/km, €35,000 net -> 9% = €3,150 - €350 = €2,800 — (140-94)/5=9.2->9%; 35000*9%=3150; 3150-350=2800"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "40000.00",
+        "co2WltpGPerKm": "154"
+      },
+      "expected": {
+        "novaRatePct": 12,
+        "grossNovaEur": 480000,
+        "malusExcessGPerKm": 0,
+        "malusEur": 0,
+        "totalNovaEur": 445000,
+        "hasMalus": false
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Just below malus: 154 g/km, €40,000 net -> 12%, €0 malus, €4,450 NoVA — (154-94)/5=12.0->12%; 4800-350=4450; malus=0"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "40000.00",
+        "co2WltpGPerKm": "156"
+      },
+      "expected": {
+        "novaRatePct": 12,
+        "grossNovaEur": 480000,
+        "malusExcessGPerKm": 1,
+        "malusEur": 8000,
+        "totalNovaEur": 453000,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "MALUS CLIFF +1 g/km: 156 g/km, €40,000 net -> 12%, €80 malus, €4,530 NoVA — (156-94)/5=12.4->12%; 4800-350+80=4530"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "40000.00",
+        "co2WltpGPerKm": "157"
+      },
+      "expected": {
+        "novaRatePct": 13,
+        "grossNovaEur": 520000,
+        "malusExcessGPerKm": 2,
+        "malusEur": 16000,
+        "totalNovaEur": 501000,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "157 g/km, €40,000 net -> 13%, €160 malus, €5,010 NoVA — (157-94)/5=12.6->13%; 5200-350+160=5010"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "48000.00",
+        "co2WltpGPerKm": "172"
+      },
+      "expected": {
+        "novaRatePct": 16,
+        "grossNovaEur": 768000,
+        "malusExcessGPerKm": 17,
+        "malusEur": 136000,
+        "totalNovaEur": 869000,
+        "vatEur": 960000,
+        "totalOnRoadEur": 6629000,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "SUV 172 g/km, €48,000 net -> 16%, +17g malus €1,360, €8,690 NoVA — (172-94)/5=15.6->16%; 7680-350+1360=8690"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "1000.00",
+        "co2WltpGPerKm": "156"
+      },
+      "expected": {
+        "novaRatePct": 12,
+        "grossNovaEur": 12000,
+        "malusEur": 8000,
+        "totalNovaEur": 0,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Low price + malus still floored at €0: €1,000 net, 156 g/km -> €120 - €350 + €80 -> €0 — 120-350+80=-150 floored at 0"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "80000.00",
+        "co2WltpGPerKm": "250"
+      },
+      "expected": {
+        "novaRatePct": 31,
+        "grossNovaEur": 2480000,
+        "malusExcessGPerKm": 95,
+        "malusEur": 760000,
+        "totalNovaEur": 3205000,
+        "vatEur": 1600000,
+        "totalOnRoadEur": 12805000,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Sports car 250 g/km, €80,000 net -> 31%, +95g malus €7,600, €32,050 NoVA — (250-94)/5=31.2->31%; 24800-350+7600=32050"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "100000.00",
+        "co2WltpGPerKm": "491"
+      },
+      "expected": {
+        "novaRatePct": 79,
+        "grossNovaEur": 7900000,
+        "malusExcessGPerKm": 336,
+        "malusEur": 2688000,
+        "totalNovaEur": 10553000,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "CAP CLIFF 491 g/km, €100,000 net -> 79% (just below 80% cap), +336g malus €26,880, €105,530 — (491-94)/5=79.4->79%; 79000-350+26880=105530"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "100000.00",
+        "co2WltpGPerKm": "492"
+      },
+      "expected": {
+        "novaRatePct": 80,
+        "grossNovaEur": 8000000,
+        "malusExcessGPerKm": 337,
+        "malusEur": 2696000,
+        "totalNovaEur": 10661000,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "CAP CLIFF 492 g/km, €100,000 net -> 80% cap hit, +337g malus €26,960, €106,610 — (492-94)/5=79.6->80%; 80000-350+26960=106610"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "100000.00",
+        "co2WltpGPerKm": "550"
+      },
+      "expected": {
+        "novaRatePct": 80,
+        "grossNovaEur": 8000000,
+        "malusExcessGPerKm": 395,
+        "malusEur": 3160000,
+        "totalNovaEur": 11125000,
+        "hasMalus": true
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "ABOVE CAP 550 g/km, €100,000 net -> capped 80%, +395g malus €31,600, €111,250 — (550-94)/5=91.2->capped 80%; 80000-350+31600=111250"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "33333.33",
+        "co2WltpGPerKm": "124"
+      },
+      "expected": {
+        "novaRatePct": 6,
+        "grossNovaEur": 200000,
+        "totalNovaEur": 165000,
+        "vatEur": 666667,
+        "totalOnRoadEur": 4165000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "Cents HALF_UP rounding: €33,333.33, 124 g/km -> 6% = €2,000.00, NoVA €1,650.00, VAT €6,666.67 — 33333.33*6%=1999.9998->2000.00; -350=1650.00; 20% VAT=6666.666->6666.67"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "1000000.00",
+        "co2WltpGPerKm": "124"
+      },
+      "expected": {
+        "novaRatePct": 6,
+        "grossNovaEur": 6000000,
+        "totalNovaEur": 5965000,
+        "vatEur": 20000000,
+        "totalOnRoadEur": 125965000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "MAX PRICE BOUNDARY: €1,000,000.00, 124 g/km -> 6% = €60,000 - €350 = €59,650 NoVA — 1000000*6%=60000; 60000-350=59650; VAT=200000; onRoad=1259650"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "30000.00",
+        "co2WltpGPerKm": "124"
+      },
+      "expected": {
+        "novaRatePct": 6,
+        "totalNovaEur": 145000,
+        "vatEur": 600000,
+        "totalOnRoadEur": 3745000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "WINDOW START 2026-01-01: Default €30,000, 124 g/km -> €1,450 NoVA — Active on effective start date 2026-01-01"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "at-nova-car-2026",
+      "input": {
+        "netPriceEur": "50000.00",
+        "co2WltpGPerKm": "180"
+      },
+      "expected": {
+        "novaRatePct": 17,
+        "malusEur": 200000,
+        "totalNovaEur": 1015000,
+        "totalOnRoadEur": 7015000
+      },
+      "sourceRefs": [
+        "https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html"
+      ],
+      "derivation": [
+        "WINDOW END 2026-12-31: €50,000, 180 g/km -> €10,150 NoVA — Active on effective end date 2026-12-31"
+      ]
+    }
+  ]
+}

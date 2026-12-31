@@ -4,366 +4,194 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Austria (AT) car registration tax (NoVA) and monthly motorbezogene Versicherungssteuer (kW + CO2 / EV weight) offline calculator.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calculate Austrian 2026 Normverbrauchsabgabe (NoVA) car registration tax: (WLTP CO2 - 94 g/km) / 5, 80% cap, -€350 deduction, €80/g malus over 155 g/km, 0% BEV exemption, and 20% VAT on-road total offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="AT Car NoVA &amp; Motor Tax">
-  <meta property="og:description" content="Calculate Austrian NoVA registration tax and monthly motor tax (mVSt) for ICE, hybrid, and EV passenger cars offline.">
-  <title>AT Car NoVA &amp; Motor Tax</title>
+  <meta property="og:title" content="NoVA Rechner Österreich 2026 (94 g/km CO₂ &amp; E-Auto)">
+  <meta property="og:description" content="Offline calculator for Austrian 2026 NoVA car registration tax (94 g/km CO2 deduction, 80% cap, €80/g malus over 155 g/km, and 0% BEV exemption).">
+  <title>NoVA Rechner Österreich 2026 (94 g/km CO₂ &amp; E-Auto)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main data-region="AT">
-    <div class="print-sheet-header" aria-hidden="true">
-      <strong data-text="printTitle">AT NoVA &amp; Kfz-Steuer — Berechnung</strong>
-      <span id="printTimestamp" dir="ltr"></span>
-    </div>
-    <header class="app-header">
+  <a class="skip-link" href="#main" data-text="skipToMain">Zum Rechner springen</a>
+  <main id="main">
+    <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong data-text="appTitle">NoVA &amp; Kfz-Steuer</strong>
-          <span class="region-badge" dir="ltr" data-text="regionBadge">AT</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 14l1.5-4.5h9L18 14M6 14h12v3H6z" fill="none"></path>
+          </svg>
+          <strong data-text="appName">NoVA Rechner 2026</strong>
         </div>
-        <small class="meta-line" dir="ltr"><span id="version"></span><span data-text="verMeta">· Beta by TaiOne</span></small>
+        <span class="sub" data-text="appSub">Österreich · (CO₂ − 94 g/km) ÷ 5 · Max. 80 % · −350 € Abzug · Malus > 155 g/km</span>
       </div>
-      <button id="help" type="button" aria-label="Hilfe &amp; Info" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Sprache</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="de" selected>Deutsch</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="at-nova-car-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline-Version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
+      </div>
     </header>
 
-    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
-      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.8"/></svg>
-      <span data-text="lawReviewBanner"></span>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">NoVAG 1991 (2026): Abzug 94 g/km · Divisor 5 · Max. 80 % · −350 € · +80 €/g Malus ab 155 g/km · E-Auto 0 %</span>
     </div>
 
-    <div id="mobileKpiBar" class="mobile-kpi-bar" aria-live="polite">
-      <div class="mkpi-item">
-        <span data-text="heroNovaLabel">NoVA</span>
-        <strong id="mOutNova" class="tabular" dir="ltr">0,00 €</strong>
-      </div>
-      <div class="mkpi-sep" aria-hidden="true"></div>
-      <div class="mkpi-item">
-        <span data-text="heroMvstLabel">mVSt / Monat</span>
-        <strong id="mOutMvst" class="tabular" dir="ltr">0,00 €</strong>
-      </div>
-    </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <nav class="mobile-tabs" role="tablist" aria-label="Ansichten">
-      <button id="tabInputs" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabInputs">Fahrzeug &amp; Daten</button>
-      <button id="tabResults" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabResults">Steuer &amp; Vergleich</button>
-    </nav>
+    <section class="mobile-summary-strip" aria-label="NoVA Summary">
+      <div class="ms-item"><span data-text="msNova">NoVA</span><strong id="msNovaVal">€ 1.450,00</strong></div>
+      <div class="ms-item"><span data-text="msRate">Satz</span><strong id="msRateVal">6 %</strong></div>
+      <div class="ms-item"><span data-text="msOnRoad">Gesamt</span><strong id="msOnRoadVal">€ 37.450,00</strong></div>
+    </section>
 
-    <div class="workspace">
-      <section id="panelInputs" class="col-inputs is-active" aria-labelledby="tabInputs">
-        <div class="card">
-          <div class="preset-head">
-            <span class="label" data-text="presetsLabel">Realistische Beispiele</span>
-            <button id="resetBtn" type="button" class="btn-reset" data-text="resetBtn">Zurücksetzen</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Fahrzeugdaten (PKW Klasse M1 · 2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Zurücksetzen</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="compact124" data-text="presetCompact">Kompakt · 124 g</button>
+          <button type="button" class="chip" data-preset="malusBound155" data-text="presetBoundary">Grenze · 155 g</button>
+          <button type="button" class="chip" data-preset="suvMalus180" data-text="presetSuv">SUV · 180 g</button>
+          <button type="button" class="chip" data-preset="bevExempt0" data-text="presetBev">E-Auto · 0 g</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="netPriceEur" data-text="lblNetPrice">Netto-Fahrzeugpreis (EUR)</label>
+            <input id="netPriceEur" name="netPriceEur" type="text" inputmode="decimal" autocomplete="off" value="30000.00">
+            <small class="hint" data-text="hintNetPrice">Kaufpreis ohne 20 % USt und ohne NoVA (0.01–1000000.00 EUR, ohne Tausendertrennzeichen).</small>
           </div>
-          <div class="preset-grid" role="group" aria-label="Presets">
-            <button type="button" class="preset-btn" data-preset="golf" data-text="presetGolf">Kompakt · 110 kW</button>
-            <button type="button" class="preset-btn" data-preset="octavia" data-text="presetOctavia">Diesel · 118 g</button>
-            <button type="button" class="preset-btn" data-preset="suv" data-text="presetSuv">SUV · Malus</button>
-            <button type="button" class="preset-btn" data-preset="ev" data-text="presetEv">E-Auto · 0% NoVA</button>
+          <div class="field field-wide">
+            <label for="co2WltpGPerKm" data-text="lblCo2">WLTP CO₂-Ausstoß (g/km)</label>
+            <input id="co2WltpGPerKm" name="co2WltpGPerKm" type="text" inputmode="numeric" autocomplete="off" value="124">
+            <small class="hint" data-text="hintCo2">Kombinierter WLTP-Wert in g/km (0–600). Wert 0 = Elektroauto (BEV, 0 % NoVA-Befreiung).</small>
           </div>
+        </div>
 
-          <div class="seg-row-2">
-            <div class="field">
-              <span class="label" data-text="yearLabel">Zulassungsjahr</span>
-              <div class="seg-group" role="group">
-                <button id="year2026Btn" type="button" class="seg-btn" data-year="2026" aria-pressed="true" data-text="year2026">2026 (91 g CO₂)</button>
-                <button id="year2025Btn" type="button" class="seg-btn" data-year="2025" aria-pressed="false" data-text="year2025">2025 (94 g CO₂)</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <span class="label" data-text="powertrainLabel">Antriebsart</span>
-              <div class="seg-group" role="group">
-                <button id="ptIceBtn" type="button" class="seg-btn" data-pt="ice" aria-pressed="true" data-text="ptIce">Verbrenner / Hybrid</button>
-                <button id="ptBevBtn" type="button" class="seg-btn" data-pt="bev" aria-pressed="false" data-text="ptBev">Elektroauto (BEV)</button>
-              </div>
-            </div>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">In diesem Browser speichern</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Gespeicherte Daten löschen</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Löschen bestätigen?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Abbrechen</button>
           </div>
-
-          <div class="field">
-            <div class="price-head">
-              <label for="priceInput" class="label" data-text="priceLabel">Fahrzeugpreis (EUR)</label>
-              <div class="price-type-toggle" role="group">
-                <button id="priceTypeNetBtn" type="button" class="mini-seg" data-ptype="net" aria-pressed="true" data-text="priceTypeNet">Netto</button>
-                <button id="priceTypeGrossBtn" type="button" class="mini-seg" data-ptype="grossExclNova" aria-pressed="false" data-text="priceTypeGross">Brutto (20% USt)</button>
-              </div>
-            </div>
-            <div class="input-unit-wrap">
-              <input id="priceInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="28000">
-              <span class="unit-tag" dir="ltr">€</span>
-            </div>
-          </div>
-
-          <div class="specs-grid">
-            <div id="co2Field" class="field">
-              <label for="co2Input" class="label" data-text="co2Label">WLTP CO₂ (g/km)</label>
-              <div class="input-unit-wrap">
-                <input id="co2Input" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="122">
-                <span class="unit-tag" dir="ltr">g/km</span>
-              </div>
-            </div>
-
-            <div class="field">
-              <label id="kwLabel" for="kwInput" class="label" data-text="kwLabelIce">Motorleistung (kW)</label>
-              <div class="input-unit-wrap">
-                <input id="kwInput" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="110">
-                <span class="unit-tag" dir="ltr">kW</span>
-              </div>
-            </div>
-
-            <div id="weightField" class="field" hidden>
-              <label for="weightInput" class="label" data-text="weightLabel">Eigengewicht (kg)</label>
-              <div class="input-unit-wrap">
-                <input id="weightInput" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="1980">
-                <span class="unit-tag" dir="ltr">kg</span>
-              </div>
-            </div>
-          </div>
-
-          <details id="exceptionsDetails" class="exceptions-box">
-            <summary data-text="exceptionsSummary">Ausnahmen &amp; Sonderfälle</summary>
-            <div class="exceptions-body">
-              <label id="preOct2020Row" class="check-row">
-                <input id="preOct2020Input" type="checkbox">
-                <span data-text="preOct2020Label">Erstzulassung vor 01.10.2020 (reine kW-Steuer)</span>
-              </label>
-              <label class="check-row">
-                <input id="novaExemptInput" type="checkbox">
-                <span data-text="novaExemptLabel">NoVA-befreit (z. B. N1-Lkw)</span>
-              </label>
-              <label class="field used-factor-field">
-                <span class="label" data-text="usedFactorLabel">Gebrauchtwagen-Restwertanteil EU-Import (%)</span>
-                <div class="input-unit-wrap">
-                  <input id="usedFactorInput" type="text" inputmode="numeric" size="1" autocomplete="off" dir="ltr" value="100">
-                  <span class="unit-tag" dir="ltr">%</span>
-                </div>
-              </label>
-              <p class="muted-note" data-text="exceptionsNote"></p>
-            </div>
-          </details>
         </div>
       </section>
 
-      <section id="panelResults" class="col-results" aria-labelledby="tabResults">
-        <div class="kpi-grid" aria-live="polite">
-          <div class="card kpi-card is-primary">
-            <div class="kpi-top">
-              <span class="kpi-label" data-text="heroNovaLabel">Einmalige NoVA</span>
-              <span id="outNovaBadge" class="pill-rate tabular" dir="ltr">6%</span>
-            </div>
-            <output id="outNova" class="kpi-val tabular" dir="ltr">1.330,00 €</output>
-            <small id="outMalusFlag" class="kpi-sub warn-text" hidden></small>
-          </div>
-
-          <div class="card kpi-card">
-            <div class="kpi-top">
-              <span class="kpi-label" data-text="heroMvstLabel">mVSt / Monat</span>
-            </div>
-            <output id="outMvstMonth" class="kpi-val tabular" dir="ltr">54,72 €</output>
-            <small id="outMvstYear" class="kpi-sub tabular" dir="ltr">656,64 € / Jahr</small>
-          </div>
-
-          <div class="card kpi-card kpi-wide">
-            <div class="kpi-top">
-              <span class="kpi-label" data-text="heroOnRoadLabel">Gesamtpreis (inkl. 20% USt &amp; NoVA)</span>
-              <span id="outFiveYear" class="pill-muted tabular" dir="ltr"></span>
-            </div>
-            <output id="outOnRoad" class="kpi-val tabular" dir="ltr">34.930,00 €</output>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">NoVA-Berechnung (2026)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Kopieren</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV-Export</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Teilen</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4 drucken</button>
           </div>
         </div>
 
-        <div id="compareCard" class="card compare-card" hidden>
-          <div class="compare-head">
-            <h2 class="sec-title" data-text="compareTitle">Direktvergleich</h2>
-            <button id="clearCompareBtn" type="button" class="btn-clear-cmp" data-text="clearCompareBtn">Schließen</button>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNova">Einmalige NoVA</span>
+            <strong id="kpiNovaVal" class="kpi-value">€ 1.450,00</strong>
           </div>
-          <div class="compare-table-wrap">
-            <table class="compare-table">
-              <thead>
-                <tr>
-                  <th data-text="compareColItem">Kennzahl</th>
-                  <th data-text="compareColA">Auto A</th>
-                  <th data-text="compareColB">Aktuell</th>
-                  <th data-text="compareColDelta">Differenz</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-text="heroNovaLabel">NoVA</td>
-                  <td id="cmpNovaA" class="tabular" dir="ltr"></td>
-                  <td id="cmpNovaB" class="tabular" dir="ltr"></td>
-                  <td id="cmpNovaD" class="tabular" dir="ltr"></td>
-                </tr>
-                <tr>
-                  <td data-text="heroMvstLabel">mVSt / Mo</td>
-                  <td id="cmpMvstA" class="tabular" dir="ltr"></td>
-                  <td id="cmpMvstB" class="tabular" dir="ltr"></td>
-                  <td id="cmpMvstD" class="tabular" dir="ltr"></td>
-                </tr>
-                <tr>
-                  <td data-text="fiveYearPrefix">5-J. Steuer</td>
-                  <td id="cmpFiveA" class="tabular" dir="ltr"></td>
-                  <td id="cmpFiveB" class="tabular" dir="ltr"></td>
-                  <td id="cmpFiveD" class="tabular" dir="ltr"></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiRate">NoVA-Steuersatz</span>
+            <strong id="kpiRateVal" class="kpi-value">6 %</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMalus">CO₂-Malus (> 155 g/km)</span>
+            <strong id="kpiMalusVal" class="kpi-value">€ 0,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiOnRoad">Gesamtpreis (inkl. 20 % USt)</span>
+            <strong id="kpiOnRoadVal" class="kpi-value">€ 37.450,00</strong>
           </div>
         </div>
 
-        <div class="card breakdown-card">
-          <h2 class="sec-title" data-text="breakdownTitle">Berechnungsdetails</h2>
-          <dl class="ledger">
-            <div class="ledger-row">
-              <dt data-text="rowNet">Nettopreis</dt>
-              <dd id="bdNet" class="tabular" dir="ltr"></dd>
-            </div>
-            <div class="ledger-row">
-              <dt data-text="rowVat">+ 20% USt</dt>
-              <dd id="bdVat" class="tabular" dir="ltr"></dd>
-            </div>
-            <div class="ledger-row">
-              <dt><span data-text="rowNovaBase">+ NoVA-Grundbetrag</span> <small id="bdRateNote" class="tabular" dir="ltr"></small></dt>
-              <dd id="bdNovaBase" class="tabular" dir="ltr"></dd>
-            </div>
-            <div id="bdMalusRow" class="ledger-row is-warn" hidden>
-              <dt><span data-text="rowMalus">+ CO₂-Malus</span> <small id="bdMalusNote" class="tabular" dir="ltr"></small></dt>
-              <dd id="bdMalus" class="tabular" dir="ltr"></dd>
-            </div>
-            <div class="ledger-row">
-              <dt data-text="rowDeduction">− Abzugsposten</dt>
-              <dd id="bdDeduction" class="tabular" dir="ltr"></dd>
-            </div>
-            <div class="ledger-row is-total">
-              <dt data-text="rowNovaTotal">= NoVA gesamt</dt>
-              <dd id="bdNovaTotal" class="tabular" dir="ltr"></dd>
-            </div>
-            <div class="ledger-row is-grand">
-              <dt data-text="rowOnRoad">= Gesamtpreis</dt>
-              <dd id="bdOnRoad" class="tabular" dir="ltr"></dd>
-            </div>
-          </dl>
-
-          <h3 class="sec-subtitle" data-text="mvstSplitTitle">Monatliche Kfz-Steuer (mVSt)</h3>
-          <dl class="ledger ledger-compact">
-            <div class="ledger-row">
-              <dt><span data-text="rowMvstPower">Leistung</span> <small id="bdMvstPowerNote" class="tabular" dir="ltr"></small></dt>
-              <dd id="bdMvstPower" class="tabular" dir="ltr"></dd>
-            </div>
-            <div id="bdMvstSecondaryRow" class="ledger-row">
-              <dt><span id="bdMvstSecondaryLabel" data-text="rowMvstCo2">CO₂</span> <small id="bdMvstSecondaryNote" class="tabular" dir="ltr"></small></dt>
-              <dd id="bdMvstSecondary" class="tabular" dir="ltr"></dd>
-            </div>
-            <div class="ledger-row is-total">
-              <dt data-text="rowMvstMonth">= Monatliche mVSt</dt>
-              <dd id="bdMvstMonth" class="tabular" dir="ltr"></dd>
-            </div>
-            <div class="ledger-row">
-              <dt data-text="rowMvstYear">= Jährliche mVSt</dt>
-              <dd id="bdMvstYear" class="tabular" dir="ltr"></dd>
-            </div>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Gesetzliche Berechnungsdetails (BMF NoVAG 1991 · 2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowNet">Nettopreis (Bemessungsgrundlage)</dt><dd id="rowNetVal">—</dd></div>
+            <div><dt data-text="rowRate">NoVA-Steuersatz ((CO₂ − 94) ÷ 5, max. 80 %)</dt><dd id="rowRateVal">—</dd></div>
+            <div><dt data-text="rowGrossNova">NoVA-Grundbetrag (vor Abzug)</dt><dd id="rowGrossNovaVal">—</dd></div>
+            <div><dt data-text="rowDeduction">Gesetzlicher Abzugsposten (2026)</dt><dd id="rowDeductionVal">—</dd></div>
+            <div><dt data-text="rowMalus">CO₂-Malus (80 € pro g/km über 155 g/km)</dt><dd id="rowMalusVal">—</dd></div>
+            <div><dt data-text="rowTotalNova">NoVA gesamt (mind. 0,00 €)</dt><dd id="rowTotalNovaVal">—</dd></div>
+            <div><dt data-text="rowVat">20 % Umsatzsteuer (nur auf Nettopreis)</dt><dd id="rowVatVal">—</dd></div>
+            <div><dt data-text="rowOnRoad">Gesamtpreis inkl. USt &amp; NoVA</dt><dd id="rowOnRoadVal">—</dd></div>
+            <div><dt data-text="rowStatus">Steuerstatus</dt><dd id="rowStatusVal">—</dd></div>
           </dl>
         </div>
 
-        <div class="action-bar">
-          <button id="pinCompareBtn" type="button" class="btn-primary">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>
-            <span id="pinCompareLabel" data-text="pinCompareBtn">Als Auto A fixieren</span>
-          </button>
-          <button id="share" type="button" class="btn-secondary">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/></svg>
-            <span data-text="share">Teilen</span>
-          </button>
-          <button id="copyBtn" type="button" class="btn-secondary">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span data-text="copySummary">Kopieren</span>
-          </button>
-          <button id="printBtn" type="button" class="btn-secondary">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
-            <span data-text="printBtn">A4</span>
-          </button>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Zwischenablage blockiert — Text unten markieren und kopieren:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-
-        <aside id="disclaimerBox" class="disclaimer-box">
-          <span data-text="disclaimer1"></span>
-          <span data-text="disclaimer2"></span>
-          <span data-text="disclaimer3"></span>
-        </aside>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Rechtsgrundlagen (2026) &amp; Grenzen</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/Normverbrauchsabgabe-Uebersicht.html" target="_blank" rel="noopener noreferrer">BMF Österreich — Normverbrauchsabgabe (NoVA) 2026: Formel (CO₂ − 94) ÷ 5, Max. 80 %, Abzug −350 €, Malus 80 €/g ab 155 g/km</a></li>
+        <li><a href="https://www.wko.at/steuern/normverbrauchsabgabe-nova" target="_blank" rel="noopener noreferrer">WKO — NoVA-Berechnung 2026 (PKW Klasse M1 &amp; Elektroauto-Befreiung)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Hilfe &amp; Info</h2>
-      <button id="close" aria-label="Schließen">×</button>
-    </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Sprache</label>
-      <select id="language" aria-label="Sprache"></select>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
     </div>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">Rechtsgrundlage (AT)</h3>
-      <p data-text="rulesBody1"></p>
-      <p data-text="rulesBody2"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Geltungsbereich &amp; Haftungsausschluss</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>at-nova-car-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Nach Updates suchen &amp; installieren</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="at-nova-car.html">
-      <span data-text="download">Offline-HTML herunterladen</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Frühere Versionen</summary>
-      <div class="current-version"><span data-text="pastCurrent">Aktuelle Version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Alle Versionen zeigen</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatische Online-Updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Nach Updates suchen</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Weitere Apps von TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=at-nova-car&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Fehler melden / Wunsch äußern</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Rückgängig</button>
-  </div>
 </body>
 </html>

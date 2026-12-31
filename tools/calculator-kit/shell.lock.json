@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "at-nova-car",
+  "defaultLang": "de",
+  "accent": "#b91c1c",
+  "accentSoft": "#fee2e2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "56993228de43a053ae7095e3babc0886406cd56d5b41f85fd3ddb15f51346bfe",
+    "site.js": "14d10c3d8e9e5783279a8257ae69a8d984a2d56f88924db8279a5730e35079c0",
+    "download.js": "db083cacbcdab031143d78266d5f409fa3411c0d28d1d8379b185d08b1d0391d",
+    "style.css": "19d2729a9992a327ed725d5dfd57b1a81f7a55df66a04ccb7a7a72c7febe03db"
+  }
+}
