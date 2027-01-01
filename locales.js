@@ -86,7 +86,8 @@ const messages = {
     clearCorruptOnly: 'Nur Speicher löschen',
     resetInputsToo: 'Speicher & Felder zurücksetzen',
     clearFailedNotice: 'Browser-Speicher konnte nicht gelöscht werden.',
-    retryClear: 'Erneut versuchen'
+    retryClear: 'Erneut versuchen',
+    shareApp: "Diese App teilen"
   },
   en: {
     title: 'Austria NoVA Car Registration Tax Calculator (2026)',
@@ -173,7 +174,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Could not clear browser storage.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '奧地利購車 NoVA 註冊稅試算 (2026)',
@@ -260,7 +262,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存資料。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
